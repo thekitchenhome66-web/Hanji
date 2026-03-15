@@ -1,0 +1,2642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>汉记 Hanji — Pass the HSK Faster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;700;900&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* ============================================================
+   HANJI 汉记 — Design System
+   Aesthetic: Refined scholarly minimalism
+   Warm cream paper + Chinese red + gold rewards
+   ============================================================ */
+:root {
+  --red:       #c8392b;
+  --red-dark:  #a02d21;
+  --red-light: #fdf0ee;
+  --red-glow:  rgba(200,57,43,0.15);
+  --gold:      #c9920a;
+  --gold-light:#fef8e7;
+  --gold-glow: rgba(201,146,10,0.2);
+  --jade:      #2a7a50;
+  --jade-light:#eaf5f0;
+  --ink:       #1a1208;
+  --ink-70:    #3d2e18;
+  --ink-50:    #6b5535;
+  --ink-30:    #a8906b;
+  --ink-15:    #ddd0b8;
+  --ink-07:    #f0ebe0;
+  --cream:     #faf7f2;
+  --white:     #ffffff;
+  --shadow-sm: 0 2px 8px rgba(26,18,8,0.08);
+  --shadow-md: 0 4px 20px rgba(26,18,8,0.12);
+  --shadow-lg: 0 12px 48px rgba(26,18,8,0.18);
+  --radius:    14px;
+  --radius-sm: 8px;
+  --radius-lg: 20px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--cream);
+  color:var(--ink);
+  min-height:100vh;
+  overflow-x:hidden;
+  line-height:1.6;
+}
+
+/* ── TYPOGRAPHY ── */
+.f-display{font-family:'Playfair Display',serif;}
+.f-chinese{font-family:'Noto Serif SC',serif;}
+.f-ui{font-family:'DM Sans',sans-serif;}
+
+/* ── PAGE SYSTEM ── */
+.page{display:none;min-height:100vh;}
+.page.active{display:block;}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--ink-07);}
+::-webkit-scrollbar-thumb{background:var(--ink-15);border-radius:3px;}
+
+/* ============================================================
+   COMPONENTS
+   ============================================================ */
+
+/* Cards */
+.card{
+  background:var(--white);
+  border:1px solid var(--ink-15);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);
+}
+.card-hover{transition:transform .2s,box-shadow .2s;}
+.card-hover:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 24px;border-radius:var(--radius-sm);border:none;
+  font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;
+  cursor:pointer;transition:all .2s;text-decoration:none;
+  white-space:nowrap;
+}
+.btn:active{transform:scale(.97);}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important;}
+.btn-red{background:var(--red);color:#fff;box-shadow:0 4px 16px var(--red-glow);}
+.btn-red:hover:not(:disabled){background:var(--red-dark);box-shadow:0 6px 24px var(--red-glow);}
+.btn-outline{background:transparent;color:var(--ink);border:1.5px solid var(--ink-15);}
+.btn-outline:hover{background:var(--ink-07);border-color:var(--ink-30);}
+.btn-ghost{background:transparent;color:var(--ink-50);}
+.btn-ghost:hover{background:var(--ink-07);color:var(--ink);}
+.btn-gold{background:var(--gold);color:#fff;box-shadow:0 4px 16px var(--gold-glow);}
+.btn-gold:hover:not(:disabled){background:#a87808;}
+.btn-lg{padding:16px 36px;font-size:17px;border-radius:12px;}
+.btn-sm{padding:8px 16px;font-size:13px;border-radius:6px;}
+.btn-icon{width:40px;height:40px;padding:0;border-radius:50%;}
+
+/* Inputs */
+.input{
+  width:100%;padding:13px 16px;
+  border:1.5px solid var(--ink-15);border-radius:var(--radius-sm);
+  background:var(--white);font-family:'DM Sans',sans-serif;
+  font-size:15px;color:var(--ink);outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+.input:focus{border-color:var(--red);box-shadow:0 0 0 3px var(--red-glow);}
+.input::placeholder{color:var(--ink-30);}
+.label{
+  display:block;font-size:12px;font-weight:600;
+  color:var(--ink-50);margin-bottom:6px;
+  text-transform:uppercase;letter-spacing:.06em;
+}
+
+/* Badge pill */
+.pill{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 12px;border-radius:100px;
+  font-size:12px;font-weight:600;
+  font-family:'DM Sans',sans-serif;
+}
+.pill-red{background:var(--red-light);color:var(--red);}
+.pill-gold{background:var(--gold-light);color:var(--gold);}
+.pill-jade{background:var(--jade-light);color:var(--jade);}
+.pill-ink{background:var(--ink-07);color:var(--ink-50);}
+
+/* Alerts */
+.alert{
+  padding:12px 16px;border-radius:var(--radius-sm);
+  font-size:14px;margin-bottom:16px;
+  animation:fadeUp .25s ease;
+}
+.alert-error{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;}
+.alert-success{background:var(--jade-light);border:1px solid #bbf7d0;color:#15803d;}
+.alert-info{background:var(--red-light);border:1px solid #fecdd3;color:var(--red-dark);}
+
+/* Loading */
+.spinner{
+  display:inline-block;width:18px;height:18px;
+  border:2.5px solid rgba(255,255,255,.3);
+  border-top-color:#fff;border-radius:50%;
+  animation:spin .7s linear infinite;
+}
+.spinner-dark{border:2.5px solid var(--ink-15);border-top-color:var(--red);}
+
+/* Toast */
+#toast{
+  position:fixed;bottom:24px;right:24px;z-index:9999;
+  padding:14px 20px;border-radius:12px;
+  font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;
+  box-shadow:var(--shadow-lg);max-width:300px;
+  transform:translateY(80px);opacity:0;
+  transition:all .35s cubic-bezier(.34,1.56,.64,1);
+  display:flex;align-items:center;gap:10px;
+}
+#toast.show{transform:translateY(0);opacity:1;}
+#toast.success{background:var(--jade);color:#fff;}
+#toast.error{background:#dc2626;color:#fff;}
+#toast.info{background:var(--ink);color:#fff;}
+
+/* Progress bar */
+.progress-bar{
+  height:8px;background:var(--ink-07);border-radius:100px;overflow:hidden;
+}
+.progress-fill{
+  height:100%;border-radius:100px;
+  background:linear-gradient(90deg,var(--red),#e85d4a);
+  transition:width 1s cubic-bezier(.4,0,.2,1);
+}
+.progress-fill-gold{
+  background:linear-gradient(90deg,var(--gold),#f0b429);
+}
+.progress-fill-jade{
+  background:linear-gradient(90deg,var(--jade),#38a169);
+}
+
+/* Animations */
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-12px);}to{opacity:1;transform:translateY(0);}}
+@keyframes bounceIn{from{opacity:0;transform:scale(.8);}50%{transform:scale(1.05);}to{opacity:1;transform:scale(1);}}
+@keyframes shimmer{0%{transform:translateX(-100%);}100%{transform:translateX(100%);}}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.5;}}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+@keyframes shake{0%,100%{transform:translateX(0);}20%,60%{transform:translateX(-5px);}40%,80%{transform:translateX(5px);}}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+#nav{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  height:58px;
+  background:rgba(250,247,242,.93);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--ink-15);
+  display:flex;align-items:center;
+  padding:0 24px;gap:16px;
+  justify-content:space-between;
+}
+.nav-logo{
+  display:flex;align-items:center;gap:10px;
+  cursor:pointer;text-decoration:none;
+}
+.nav-logo-char{
+  font-family:'Noto Serif SC',serif;
+  font-size:24px;color:var(--red);font-weight:700;
+  line-height:1;
+}
+.nav-logo-text{
+  font-family:'Playfair Display',serif;
+  font-size:18px;font-weight:700;color:var(--ink);
+}
+.nav-links{display:flex;gap:2px;}
+.nav-link{
+  padding:7px 14px;border-radius:6px;
+  font-size:13px;font-weight:500;color:var(--ink-50);
+  cursor:pointer;border:none;background:none;
+  transition:all .15s;font-family:'DM Sans',sans-serif;
+}
+.nav-link:hover{color:var(--ink);background:var(--ink-07);}
+.nav-link.active{color:var(--red);background:var(--red-light);}
+.nav-right{display:flex;align-items:center;gap:10px;}
+.nav-user-btn{
+  display:flex;align-items:center;gap:8px;
+  padding:6px 14px 6px 6px;border-radius:100px;
+  border:1.5px solid var(--ink-15);background:var(--white);
+  cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;
+}
+.nav-user-btn:hover{border-color:var(--red);background:var(--red-light);}
+.nav-avatar{
+  width:28px;height:28px;border-radius:50%;
+  background:var(--red);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Noto Serif SC',serif;font-size:13px;font-weight:700;
+}
+.nav-username{font-size:13px;font-weight:600;color:var(--ink);}
+.nav-streak{
+  display:flex;align-items:center;gap:4px;
+  font-size:13px;font-weight:700;color:var(--red);
+}
+
+/* ============================================================
+   LANDING PAGE
+   ============================================================ */
+#landing{background:var(--cream);}
+
+/* Hero */
+.hero{
+  min-height:100vh;display:flex;align-items:center;
+  padding:80px 48px 60px;max-width:1200px;margin:0 auto;
+  gap:80px;
+}
+.hero-left{flex:1;min-width:0;}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--red-light);border:1px solid #fecdd3;
+  color:var(--red);padding:6px 14px;border-radius:100px;
+  font-size:12px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;margin-bottom:28px;
+  animation:fadeUp .5s ease both;
+}
+.hero-dot{width:6px;height:6px;background:var(--red);border-radius:50%;animation:pulse 2s infinite;}
+.hero-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(40px,5.5vw,72px);
+  font-weight:700;line-height:1.08;
+  color:var(--ink);margin-bottom:20px;
+  animation:fadeUp .5s .1s ease both;
+}
+.hero-title em{font-style:italic;color:var(--red);}
+.hero-sub{
+  font-size:18px;color:var(--ink-50);line-height:1.7;
+  max-width:480px;margin-bottom:40px;
+  animation:fadeUp .5s .2s ease both;
+}
+.hero-cta{
+  display:flex;gap:14px;flex-wrap:wrap;
+  animation:fadeUp .5s .3s ease both;
+}
+.hero-right{
+  flex:0 0 420px;
+  animation:fadeUp .6s .2s ease both;
+}
+
+/* Hero card preview */
+.hero-card{
+  background:var(--white);border:1px solid var(--ink-15);
+  border-radius:var(--radius-lg);padding:36px;
+  box-shadow:var(--shadow-lg);
+  position:relative;overflow:hidden;
+}
+.hero-card::before{
+  content:'';position:absolute;top:-40px;right:-40px;
+  width:160px;height:160px;
+  background:radial-gradient(circle,var(--red-light),transparent 70%);
+  pointer-events:none;
+}
+.hero-card-label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-30);margin-bottom:12px;}
+.hero-char{
+  font-family:'Noto Serif SC',serif;
+  font-size:88px;color:var(--ink);text-align:center;
+  line-height:1;margin:16px 0 8px;
+  text-shadow:2px 4px 0 var(--ink-15);
+  animation:float 4s ease-in-out infinite;
+}
+.hero-pinyin{text-align:center;font-size:22px;color:var(--red);font-style:italic;font-family:'Playfair Display',serif;margin-bottom:4px;}
+.hero-meaning{text-align:center;font-size:16px;color:var(--ink-50);margin-bottom:24px;}
+.hero-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.hero-opt{
+  padding:12px;border-radius:10px;border:1.5px solid var(--ink-15);
+  background:var(--white);font-size:14px;color:var(--ink);
+  cursor:default;text-align:center;transition:all .3s;
+}
+.hero-opt.correct{border-color:var(--jade);background:var(--jade-light);color:var(--jade);font-weight:600;}
+.hero-opt.wrong{border-color:#dc2626;background:#fef2f2;color:#dc2626;}
+.hero-stats-row{display:flex;gap:16px;justify-content:center;}
+.hero-stat{text-align:center;}
+.hero-stat-val{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--ink);}
+.hero-stat-label{font-size:11px;color:var(--ink-30);text-transform:uppercase;letter-spacing:.06em;}
+
+/* How it works */
+.how-section{padding:100px 48px;background:var(--ink);position:relative;overflow:hidden;}
+.how-section::before{
+  content:'学';font-family:'Noto Serif SC',serif;
+  position:absolute;right:-40px;top:50%;transform:translateY(-50%);
+  font-size:400px;color:rgba(255,255,255,.03);line-height:1;pointer-events:none;
+}
+.how-inner{max-width:1100px;margin:0 auto;}
+.section-tag{
+  font-size:11px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--red);margin-bottom:16px;
+}
+.section-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(28px,4vw,48px);
+  line-height:1.15;margin-bottom:48px;
+  color:var(--white);
+}
+.steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+.step-card{
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:var(--radius);padding:32px 28px;
+  position:relative;
+}
+.step-num{
+  font-family:'Playfair Display',serif;
+  font-size:52px;font-weight:700;
+  color:rgba(255,255,255,.1);
+  line-height:1;margin-bottom:16px;
+}
+.step-icon{font-size:32px;margin-bottom:12px;display:block;}
+.step-title{font-size:18px;font-weight:700;color:var(--white);margin-bottom:8px;}
+.step-desc{font-size:14px;color:rgba(255,255,255,.5);line-height:1.7;}
+
+/* Benefits section */
+.benefits-section{padding:100px 48px;background:var(--cream);}
+.benefits-inner{max-width:1100px;margin:0 auto;}
+.benefits-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:48px;}
+.benefit-card{
+  background:var(--white);border:1px solid var(--ink-15);
+  border-radius:var(--radius);padding:28px;
+  transition:transform .2s,box-shadow .2s;
+}
+.benefit-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);}
+.benefit-icon{
+  width:48px;height:48px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;margin-bottom:16px;
+}
+.bi-red{background:var(--red-light);}
+.bi-gold{background:var(--gold-light);}
+.bi-jade{background:var(--jade-light);}
+.bi-ink{background:var(--ink-07);}
+.benefit-title{font-size:16px;font-weight:700;color:var(--ink);margin-bottom:8px;}
+.benefit-desc{font-size:14px;color:var(--ink-50);line-height:1.65;}
+
+/* Pricing section */
+.pricing-section{padding:100px 48px;background:var(--ink-07);}
+.pricing-inner{max-width:800px;margin:0 auto;text-align:center;}
+.pricing-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:48px;text-align:left;}
+.pricing-card{
+  background:var(--white);border:1px solid var(--ink-15);
+  border-radius:var(--radius-lg);padding:32px;
+  position:relative;overflow:hidden;
+}
+.pricing-card.featured{
+  border-color:var(--red);
+  box-shadow:0 0 0 4px var(--red-light),var(--shadow-lg);
+}
+.pricing-badge{
+  position:absolute;top:20px;right:20px;
+  background:var(--red);color:#fff;
+  font-size:11px;font-weight:700;letter-spacing:.06em;
+  padding:4px 12px;border-radius:100px;text-transform:uppercase;
+}
+.pricing-name{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-50);margin-bottom:12px;}
+.pricing-price{
+  font-family:'Playfair Display',serif;
+  font-size:40px;font-weight:700;color:var(--ink);
+  line-height:1;margin-bottom:4px;
+}
+.pricing-price span{font-size:16px;font-weight:400;color:var(--ink-30);font-family:'DM Sans',sans-serif;}
+.pricing-desc{font-size:13px;color:var(--ink-50);margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid var(--ink-07);}
+.pricing-features{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:28px;}
+.pricing-feature{
+  display:flex;align-items:flex-start;gap:10px;
+  font-size:14px;color:var(--ink);
+}
+.pf-check{color:var(--jade);font-size:16px;flex-shrink:0;margin-top:1px;}
+.pf-x{color:var(--ink-30);font-size:16px;flex-shrink:0;margin-top:1px;}
+
+/* Footer */
+.landing-footer{
+  background:var(--ink);color:rgba(255,255,255,.4);
+  padding:40px 48px;text-align:center;font-size:13px;
+}
+.landing-footer a{color:rgba(255,255,255,.6);text-decoration:none;}
+.landing-footer-logo{
+  font-family:'Noto Serif SC',serif;font-size:28px;
+  color:var(--red);margin-bottom:12px;
+}
+
+/* ============================================================
+   AUTH MODAL
+   ============================================================ */
+.modal-overlay{
+  display:none;position:fixed;inset:0;z-index:1000;
+  background:rgba(26,18,8,.75);backdrop-filter:blur(8px);
+  align-items:center;justify-content:center;padding:20px;
+}
+.modal-overlay.open{display:flex;}
+.modal{
+  background:var(--white);border-radius:var(--radius-lg);
+  width:100%;max-width:420px;padding:40px;
+  box-shadow:var(--shadow-lg);
+  animation:bounceIn .35s cubic-bezier(.34,1.56,.64,1);
+  position:relative;
+}
+.modal-close{
+  position:absolute;top:16px;right:16px;
+  width:32px;height:32px;border-radius:50%;
+  border:none;background:var(--ink-07);
+  color:var(--ink-50);font-size:16px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .15s;
+}
+.modal-close:hover{background:var(--ink-15);color:var(--ink);}
+.modal-logo{text-align:center;margin-bottom:24px;}
+.modal-logo-char{font-family:'Noto Serif SC',serif;font-size:36px;color:var(--red);display:block;}
+.modal-logo-text{font-family:'Playfair Display',serif;font-size:18px;color:var(--ink);}
+.modal-title{font-family:'Playfair Display',serif;font-size:26px;color:var(--ink);text-align:center;margin-bottom:4px;}
+.modal-sub{font-size:14px;color:var(--ink-50);text-align:center;margin-bottom:24px;}
+.tab-row{
+  display:flex;background:var(--ink-07);
+  border-radius:var(--radius-sm);padding:4px;margin-bottom:24px;
+}
+.tab-btn{
+  flex:1;padding:9px;border-radius:6px;border:none;
+  background:none;font-family:'DM Sans',sans-serif;
+  font-size:13px;font-weight:600;color:var(--ink-50);
+  cursor:pointer;transition:all .2s;
+}
+.tab-btn.active{background:var(--white);color:var(--ink);box-shadow:var(--shadow-sm);}
+.form-group{margin-bottom:16px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+/* ============================================================
+   ONBOARDING
+   ============================================================ */
+#onboarding{background:var(--cream);padding-top:58px;}
+.onboard-wrap{
+  max-width:600px;margin:0 auto;
+  padding:60px 24px;
+}
+.onboard-step{display:none;}
+.onboard-step.active{display:block;animation:fadeUp .4s ease;}
+.onboard-progress{
+  display:flex;gap:8px;margin-bottom:48px;
+}
+.onboard-pip{
+  height:4px;flex:1;border-radius:100px;
+  background:var(--ink-15);transition:background .3s;
+}
+.onboard-pip.done{background:var(--red);}
+.onboard-title{
+  font-family:'Playfair Display',serif;
+  font-size:36px;color:var(--ink);margin-bottom:8px;
+}
+.onboard-sub{font-size:16px;color:var(--ink-50);margin-bottom:36px;line-height:1.6;}
+.choice-grid{display:grid;gap:14px;margin-bottom:32px;}
+.choice-card{
+  padding:20px 24px;border-radius:var(--radius);
+  border:2px solid var(--ink-15);background:var(--white);
+  cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;gap:16px;
+}
+.choice-card:hover{border-color:var(--red);background:var(--red-light);}
+.choice-card.selected{border-color:var(--red);background:var(--red-light);}
+.choice-icon{font-size:28px;}
+.choice-title{font-size:16px;font-weight:700;color:var(--ink);}
+.choice-desc{font-size:13px;color:var(--ink-50);margin-top:2px;}
+
+/* Placement test */
+.test-card{
+  background:var(--white);border:1px solid var(--ink-15);
+  border-radius:var(--radius-lg);padding:36px;
+  box-shadow:var(--shadow-md);
+}
+.test-q-num{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-30);margin-bottom:8px;}
+.test-q{font-size:20px;color:var(--ink);margin-bottom:24px;line-height:1.5;}
+.test-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.test-opt{
+  padding:14px 18px;border-radius:10px;
+  border:1.5px solid var(--ink-15);background:var(--white);
+  font-size:15px;color:var(--ink);cursor:pointer;
+  transition:all .18s;font-family:'DM Sans',sans-serif;
+  text-align:left;
+}
+.test-opt:hover:not(:disabled){border-color:var(--red);background:var(--red-light);}
+.test-opt.correct{border-color:var(--jade);background:var(--jade-light);color:var(--jade);font-weight:600;}
+.test-opt.wrong{border-color:#dc2626;background:#fef2f2;color:#dc2626;font-weight:600;}
+.test-opt:disabled{cursor:default;}
+.test-result{text-align:center;padding:20px 0;}
+.result-level{
+  font-family:'Noto Serif SC',serif;
+  font-size:80px;color:var(--red);margin:16px 0;
+  animation:bounceIn .5s ease;
+}
+.result-breakdown{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+  margin-top:24px;text-align:center;
+}
+.rb-item{
+  background:var(--ink-07);border-radius:10px;padding:14px;
+}
+.rb-label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-30);margin-bottom:6px;}
+.rb-val{font-size:15px;font-weight:700;color:var(--ink);}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+#dashboard{padding-top:58px;background:var(--cream);}
+.dash-wrap{max-width:1000px;margin:0 auto;padding:40px 24px;}
+
+/* Header */
+.dash-header{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  margin-bottom:32px;gap:20px;flex-wrap:wrap;
+}
+.dash-greeting{
+  font-family:'Playfair Display',serif;
+  font-size:32px;color:var(--ink);
+}
+.dash-greeting em{font-style:italic;color:var(--red);}
+.dash-date{font-size:13px;color:var(--ink-30);margin-top:4px;}
+
+/* Streak banner */
+.streak-banner{
+  background:var(--ink);border-radius:var(--radius-lg);
+  padding:24px 32px;margin-bottom:24px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:20px;flex-wrap:wrap;
+}
+.streak-left{display:flex;align-items:center;gap:20px;}
+.streak-flame{font-size:44px;line-height:1;}
+.streak-num{
+  font-family:'Playfair Display',serif;
+  font-size:44px;font-weight:700;color:#ff6b35;line-height:1;
+}
+.streak-text{font-size:14px;color:rgba(255,255,255,.5);margin-top:2px;}
+.streak-right{display:flex;gap:32px;}
+.streak-stat{text-align:right;}
+.streak-stat-val{
+  font-family:'Playfair Display',serif;
+  font-size:24px;font-weight:700;color:var(--white);
+}
+.streak-stat-label{font-size:12px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.06em;}
+
+/* Stats grid */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+.stat-box{
+  background:var(--white);border:1px solid var(--ink-15);
+  border-radius:var(--radius);padding:20px;
+}
+.stat-box-icon{font-size:22px;margin-bottom:10px;}
+.stat-box-val{
+  font-family:'Playfair Display',serif;
+  font-size:28px;font-weight:700;color:var(--ink);line-height:1;
+}
+.stat-box-label{font-size:12px;color:var(--ink-30);margin-top:4px;text-transform:uppercase;letter-spacing:.05em;}
+
+/* Daily goal */
+.goal-card{
+  background:var(--white);border:1px solid var(--ink-15);
+  border-radius:var(--radius);padding:24px;margin-bottom:24px;
+}
+.goal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.goal-title{font-size:14px;font-weight:700;color:var(--ink);letter-spacing:.02em;}
+.goal-count{font-size:14px;color:var(--ink-50);}
+.goal-msg{font-size:13px;color:var(--jade);margin-top:10px;font-weight:500;}
+
+/* HSK Path */
+.path-section{margin-bottom:32px;}
+.path-title{
+  font-family:'Playfair Display',serif;
+  font-size:22px;color:var(--ink);margin-bottom:20px;
+}
+.path-level-header{
+  display:flex;align-items:center;gap:12px;margin-bottom:16px;
+}
+.path-level-badge{
+  background:var(--red);color:#fff;
+  font-size:12px;font-weight:700;letter-spacing:.06em;
+  padding:5px 14px;border-radius:100px;text-transform:uppercase;
+}
+.path-level-label{font-size:15px;font-weight:600;color:var(--ink);}
+.path-steps{display:flex;flex-direction:column;gap:10px;margin-bottom:24px;}
+.path-step{
+  display:flex;align-items:center;gap:16px;
+  background:var(--white);border:1.5px solid var(--ink-15);
+  border-radius:var(--radius);padding:16px 20px;
+  cursor:pointer;transition:all .2s;position:relative;
+  overflow:hidden;
+}
+.path-step::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:transparent;transition:background .2s;
+}
+.path-step:hover{border-color:var(--red);box-shadow:var(--shadow-md);}
+.path-step:hover::before{background:var(--red);}
+.path-step.completed{border-color:var(--jade);background:var(--jade-light);}
+.path-step.completed::before{background:var(--jade);}
+.path-step.current{border-color:var(--red);background:var(--red-light);box-shadow:var(--shadow-md);}
+.path-step.current::before{background:var(--red);}
+.path-step.locked{opacity:.45;cursor:not-allowed;}
+.path-step.locked:hover{border-color:var(--ink-15);box-shadow:none;}
+.path-step.locked:hover::before{background:transparent;}
+.path-step-icon{
+  width:44px;height:44px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;flex-shrink:0;
+}
+.psi-green{background:var(--jade-light);}
+.psi-red{background:var(--red-light);}
+.psi-ink{background:var(--ink-07);}
+.path-step-info{flex:1;min-width:0;}
+.path-step-name{font-size:15px;font-weight:700;color:var(--ink);}
+.path-step-meta{font-size:12px;color:var(--ink-30);margin-top:3px;}
+.path-step-right{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.path-step-xp{font-size:12px;font-weight:700;color:var(--gold);background:var(--gold-light);padding:3px 10px;border-radius:100px;}
+.path-step-status{font-size:18px;}
+
+/* ============================================================
+   LESSON PAGE
+   ============================================================ */
+#lesson-page{padding-top:58px;background:var(--cream);}
+.lesson-wrap{max-width:640px;margin:0 auto;padding:40px 24px;}
+
+/* Lesson header */
+.lesson-header{
+  display:flex;align-items:center;gap:16px;margin-bottom:32px;
+}
+.lesson-back{
+  width:36px;height:36px;border-radius:50%;
+  border:1.5px solid var(--ink-15);background:var(--white);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:16px;transition:all .2s;color:var(--ink-50);
+  flex-shrink:0;
+}
+.lesson-back:hover{border-color:var(--red);color:var(--red);}
+.lesson-progress-wrap{flex:1;}
+.lesson-phase{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-30);margin-bottom:6px;}
+
+/* Phase tabs */
+.phase-tabs{display:flex;gap:8px;margin-bottom:32px;}
+.phase-tab{
+  flex:1;padding:10px;border-radius:var(--radius-sm);
+  border:1.5px solid var(--ink-15);background:var(--white);
+  font-size:12px;font-weight:700;color:var(--ink-30);
+  text-align:center;text-transform:uppercase;letter-spacing:.06em;
+}
+.phase-tab.active{border-color:var(--red);background:var(--red-light);color:var(--red);}
+.phase-tab.done{border-color:var(--jade);background:var(--jade-light);color:var(--jade);}
+
+/* ── LEARN PHASE ── */
+.word-card{
+  background:var(--ink);border-radius:var(--radius-lg);
+  padding:48px 40px;text-align:center;
+  margin-bottom:24px;position:relative;overflow:hidden;
+}
+.word-card::before{
+  content:'';position:absolute;
+  top:-60px;right:-60px;width:200px;height:200px;
+  background:radial-gradient(circle,rgba(200,57,43,.15),transparent 70%);
+  pointer-events:none;
+}
+.word-card::after{
+  content:'';position:absolute;
+  bottom:-40px;left:-40px;width:140px;height:140px;
+  background:radial-gradient(circle,rgba(201,146,10,.08),transparent 70%);
+  pointer-events:none;
+}
+.wc-hsk{
+  font-size:11px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:rgba(255,255,255,.3);
+  margin-bottom:20px;
+}
+.wc-char{
+  font-family:'Noto Serif SC',serif;
+  font-size:104px;color:var(--white);
+  line-height:1.1;margin-bottom:12px;
+  text-shadow:4px 8px 0 rgba(0,0,0,.3);
+  position:relative;z-index:1;
+}
+.wc-pinyin{
+  font-family:'Playfair Display',serif;
+  font-size:28px;color:#ff8566;
+  font-style:italic;margin-bottom:6px;
+  position:relative;z-index:1;
+}
+.wc-meaning{
+  font-size:20px;color:rgba(255,255,255,.6);
+  margin-bottom:8px;position:relative;z-index:1;
+}
+.wc-pos{
+  font-size:11px;text-transform:uppercase;letter-spacing:.1em;
+  color:rgba(255,255,255,.25);position:relative;z-index:1;
+}
+.wc-audio{
+  position:absolute;bottom:20px;right:20px;
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(255,255,255,.1);border:none;
+  color:rgba(255,255,255,.5);font-size:16px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all .2s;
+}
+.wc-audio:hover{background:rgba(255,255,255,.2);color:#fff;}
+
+/* Usage note */
+.usage-note{
+  background:var(--gold-light);border:1px solid #f0d87a;
+  border-radius:var(--radius);padding:16px 20px;margin-bottom:16px;
+}
+.un-label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:6px;}
+.un-text{font-size:14px;color:var(--ink-70);line-height:1.7;}
+
+/* Examples */
+.examples-box{
+  background:var(--white);border:1px solid var(--ink-15);
+  border-radius:var(--radius);overflow:hidden;margin-bottom:24px;
+}
+.example-item{padding:16px 20px;border-bottom:1px solid var(--ink-07);}
+.example-item:last-child{border-bottom:none;}
+.ex-cn{font-family:'Noto Serif SC',serif;font-size:18px;color:var(--ink);margin-bottom:4px;}
+.ex-pinyin{font-size:13px;color:var(--red);font-style:italic;margin-bottom:3px;}
+.ex-en{font-size:13px;color:var(--ink-50);}
+
+.learn-nav{display:flex;gap:12px;justify-content:center;}
+
+/* ── PRACTICE / TEST PHASE ── */
+.exercise-card{
+  background:var(--white);border:1px solid var(--ink-15);
+  border-radius:var(--radius-lg);padding:36px;
+  margin-bottom:20px;
+}
+.ex-type-label{
+  font-size:11px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink-30);margin-bottom:16px;
+}
+.ex-prompt{
+  font-family:'Playfair Display',serif;
+  font-size:22px;color:var(--ink);
+  margin-bottom:28px;line-height:1.5;text-align:center;
+}
+.ex-prompt-char{
+  font-family:'Noto Serif SC',serif;
+  font-size:52px;display:block;margin:12px 0;
+  color:var(--ink);
+}
+.ex-prompt-blank{
+  display:inline-block;min-width:80px;
+  border-bottom:3px solid var(--red);
+  color:var(--red);text-align:center;padding:0 8px;
+}
+
+/* Options */
+.options-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.options-1{display:grid;grid-template-columns:1fr;gap:10px;}
+.opt-btn{
+  padding:16px 20px;border-radius:10px;
+  border:1.5px solid var(--ink-15);background:var(--white);
+  font-size:15px;color:var(--ink);cursor:pointer;
+  transition:all .18s;font-family:'DM Sans',sans-serif;
+  text-align:center;
+}
+.opt-btn-chinese{font-family:'Noto Serif SC',serif;font-size:26px;}
+.opt-btn:hover:not(:disabled){border-color:var(--red);background:var(--red-light);}
+.opt-btn.selected{border-color:var(--red);background:var(--red-light);}
+.opt-btn.correct{border-color:var(--jade)!important;background:var(--jade-light)!important;color:var(--jade)!important;font-weight:700;}
+.opt-btn.wrong{border-color:#dc2626!important;background:#fef2f2!important;color:#dc2626!important;animation:shake .4s ease;}
+.opt-btn:disabled{cursor:default;}
+
+/* Input answer */
+.answer-input-wrap{position:relative;}
+.answer-input{padding-right:120px;}
+.check-btn{
+  position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  padding:8px 18px;border-radius:6px;border:none;
+  background:var(--red);color:#fff;font-size:14px;font-weight:700;
+  cursor:pointer;font-family:'DM Sans',sans-serif;
+  transition:all .2s;
+}
+.check-btn:hover{background:var(--red-dark);}
+
+/* Feedback */
+.feedback{
+  border-radius:var(--radius);padding:16px 20px;
+  margin-bottom:16px;animation:fadeUp .3s ease;
+}
+.feedback.correct{background:var(--jade-light);border:1px solid #86efac;}
+.feedback.wrong{background:#fef2f2;border:1px solid #fecaca;}
+.feedback-title{font-size:15px;font-weight:700;margin-bottom:6px;}
+.feedback.correct .feedback-title{color:var(--jade);}
+.feedback.wrong .feedback-title{color:#dc2626;}
+.feedback-text{font-size:13px;color:var(--ink-70);line-height:1.65;}
+.feedback-correct-ans{
+  font-family:'Noto Serif SC',serif;font-size:18px;
+  color:var(--jade);margin-top:6px;font-weight:700;
+}
+
+/* Session complete */
+.completion-overlay{
+  display:none;position:fixed;inset:0;z-index:600;
+  background:rgba(26,18,8,.85);backdrop-filter:blur(8px);
+  align-items:center;justify-content:center;padding:20px;
+}
+.completion-overlay.open{display:flex;}
+.completion-card{
+  background:var(--white);border-radius:var(--radius-lg);
+  padding:48px 40px;text-align:center;
+  max-width:440px;width:100%;
+  animation:bounceIn .5s cubic-bezier(.34,1.56,.64,1);
+}
+.completion-emoji{font-size:64px;display:block;margin-bottom:16px;}
+.completion-title{
+  font-family:'Playfair Display',serif;
+  font-size:36px;color:var(--ink);margin-bottom:8px;
+}
+.completion-sub{font-size:15px;color:var(--ink-50);margin-bottom:24px;line-height:1.6;}
+.xp-earned{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--gold-light);border:2px solid #f0d87a;
+  padding:12px 24px;border-radius:100px;margin-bottom:24px;
+  font-family:'Playfair Display',serif;font-size:22px;
+  font-weight:700;color:var(--gold);
+}
+.new-badges-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:24px;}
+.new-badge{
+  display:flex;align-items:center;gap:6px;
+  background:var(--gold-light);border:1px solid #f0d87a;
+  padding:6px 14px;border-radius:100px;
+  font-size:13px;font-weight:700;color:var(--gold);
+}
+.ad-zone{
+  background:var(--ink-07);border:1px dashed var(--ink-15);
+  border-radius:var(--radius-sm);padding:16px;
+  margin:16px 0;font-size:12px;color:var(--ink-30);
+  text-align:center;
+}
+
+/* Test phase summary */
+.test-summary{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+  margin-bottom:24px;
+}
+.ts-item{background:var(--ink-07);border-radius:10px;padding:16px;text-align:center;}
+.ts-val{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:var(--ink);}
+.ts-label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-30);margin-top:4px;}
+.ts-pass{color:var(--jade)!important;}
+.ts-fail{color:#dc2626!important;}
+
+/* ============================================================
+   VOCABULARY / REVIEW PAGE
+   ============================================================ */
+#vocab-page{padding-top:58px;background:var(--cream);}
+.vocab-wrap{max-width:1000px;margin:0 auto;padding:40px 24px;}
+.vocab-filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px;}
+.filter-btn{
+  padding:8px 18px;border-radius:100px;
+  border:1.5px solid var(--ink-15);background:var(--white);
+  font-size:13px;font-weight:600;color:var(--ink-50);
+  cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;
+}
+.filter-btn:hover{border-color:var(--red);color:var(--red);}
+.filter-btn.active{border-color:var(--red);background:var(--red-light);color:var(--red);}
+.vocab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;}
+.vocab-card{
+  background:var(--white);border:1px solid var(--ink-15);
+  border-radius:var(--radius);padding:20px;
+  transition:transform .2s,box-shadow .2s;
+}
+.vocab-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);}
+.vc-char{font-family:'Noto Serif SC',serif;font-size:38px;color:var(--ink);margin-bottom:6px;line-height:1;}
+.vc-pinyin{font-size:13px;color:var(--red);font-style:italic;margin-bottom:4px;}
+.vc-en{font-size:13px;color:var(--ink-50);margin-bottom:10px;}
+.vc-status{display:flex;gap:6px;flex-wrap:wrap;}
+
+/* ============================================================
+   PROFILE PAGE
+   ============================================================ */
+#profile-page{padding-top:58px;background:var(--cream);}
+.profile-wrap{max-width:800px;margin:0 auto;padding:40px 24px;}
+.profile-hero{
+  background:var(--ink);border-radius:var(--radius-lg);
+  padding:36px 40px;margin-bottom:24px;
+  display:flex;align-items:center;gap:28px;
+  flex-wrap:wrap;
+}
+.profile-avatar-lg{
+  width:80px;height:80px;border-radius:50%;
+  background:var(--red);display:flex;align-items:center;justify-content:center;
+  font-family:'Noto Serif SC',serif;font-size:32px;color:#fff;
+  border:3px solid rgba(255,255,255,.2);flex-shrink:0;
+}
+.profile-name{
+  font-family:'Playfair Display',serif;
+  font-size:28px;color:var(--white);margin-bottom:4px;
+}
+.profile-email{font-size:13px;color:rgba(255,255,255,.4);margin-bottom:8px;}
+.profile-level-tag{
+  background:var(--red);color:#fff;
+  font-size:12px;font-weight:700;letter-spacing:.06em;
+  padding:4px 12px;border-radius:100px;text-transform:uppercase;
+  display:inline-block;
+}
+.profile-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:16px;margin-left:auto;
+}
+.ps-item{text-align:center;}
+.ps-val{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:#fff;}
+.ps-label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.35);}
+.profile-section{
+  background:var(--white);border:1px solid var(--ink-15);
+  border-radius:var(--radius);padding:28px;margin-bottom:16px;
+}
+.ps-title{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-30);margin-bottom:20px;}
+.edit-form{display:flex;flex-direction:column;gap:14px;}
+
+/* Goal opts */
+.goal-opts{display:flex;gap:10px;flex-wrap:wrap;}
+.goal-opt-btn{
+  width:52px;height:52px;border-radius:10px;
+  border:1.5px solid var(--ink-15);background:var(--white);
+  font-family:'Playfair Display',serif;font-size:18px;
+  font-weight:700;color:var(--ink-50);cursor:pointer;transition:all .15s;
+}
+.goal-opt-btn:hover{border-color:var(--red);color:var(--red);}
+.goal-opt-btn.sel{border-color:var(--red);background:var(--red);color:#fff;}
+
+/* Badges */
+.badges-wrap{display:flex;flex-wrap:wrap;gap:10px;}
+.badge-chip{
+  display:flex;align-items:center;gap:8px;
+  background:var(--gold-light);border:1px solid #f0d87a;
+  border-radius:100px;padding:7px 14px;
+}
+.badge-chip.locked{background:var(--ink-07);border-color:var(--ink-15);opacity:.4;}
+.badge-emoji{font-size:18px;}
+.badge-name{font-size:12px;font-weight:700;color:var(--gold);}
+.badge-chip.locked .badge-name{color:var(--ink-30);}
+
+/* Premium card */
+.premium-card{
+  background:linear-gradient(135deg,var(--ink-70),var(--ink));
+  border-radius:var(--radius-lg);padding:28px;
+  margin-bottom:16px;position:relative;overflow:hidden;
+}
+.premium-card::before{
+  content:'汉';font-family:'Noto Serif SC',serif;
+  position:absolute;right:-20px;bottom:-20px;
+  font-size:160px;color:rgba(255,255,255,.04);line-height:1;pointer-events:none;
+}
+.premium-title{
+  font-family:'Playfair Display',serif;
+  font-size:22px;color:#fff;margin-bottom:6px;
+}
+.premium-sub{font-size:13px;color:rgba(255,255,255,.5);margin-bottom:20px;}
+.premium-perks{display:flex;flex-direction:column;gap:8px;margin-bottom:24px;}
+.premium-perk{
+  display:flex;align-items:center;gap:10px;
+  font-size:14px;color:rgba(255,255,255,.8);
+}
+.pp-icon{font-size:16px;}
+.premium-price{
+  font-family:'Playfair Display',serif;
+  font-size:32px;font-weight:700;color:var(--gold);margin-bottom:4px;
+}
+.premium-price-sub{font-size:12px;color:rgba(255,255,255,.4);margin-bottom:20px;}
+
+/* ============================================================
+   RANKINGS PAGE
+   ============================================================ */
+#rankings-page{padding-top:58px;background:var(--cream);}
+.rankings-wrap{max-width:720px;margin:0 auto;padding:40px 24px;}
+.rank-list{display:flex;flex-direction:column;gap:10px;}
+.rank-card{
+  background:var(--white);border:1px solid var(--ink-15);
+  border-radius:var(--radius);padding:16px 20px;
+  display:flex;align-items:center;gap:16px;
+  transition:transform .2s;
+}
+.rank-card:hover{transform:translateX(4px);}
+.rank-card.r1{border-color:#f0d87a;background:var(--gold-light);}
+.rank-card.r2{border-color:#d0d8e8;background:#f7f8fb;}
+.rank-card.r3{border-color:#e8cdb4;background:#fdf6f0;}
+.rank-card.is-me{border-color:var(--red);background:var(--red-light);}
+.rank-pos{
+  font-family:'Playfair Display',serif;
+  font-size:22px;font-weight:700;min-width:36px;text-align:center;
+}
+.r1 .rank-pos{color:var(--gold);}
+.r2 .rank-pos{color:#607090;}
+.r3 .rank-pos{color:#906040;}
+.rank-avatar-sm{
+  width:42px;height:42px;border-radius:50%;
+  background:var(--red-light);display:flex;align-items:center;justify-content:center;
+  font-family:'Noto Serif SC',serif;font-size:16px;color:var(--red);
+  font-weight:700;flex-shrink:0;
+}
+.rank-info{flex:1;min-width:0;}
+.rank-name{font-size:15px;font-weight:700;color:var(--ink);}
+.rank-meta{font-size:12px;color:var(--ink-30);margin-top:2px;}
+.rank-xp-col{text-align:right;flex-shrink:0;}
+.rank-xp-val{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--red);}
+.rank-xp-lbl{font-size:11px;color:var(--ink-30);}
+.you-tag{
+  background:var(--red);color:#fff;font-size:10px;font-weight:700;
+  padding:2px 7px;border-radius:100px;font-family:'DM Sans',sans-serif;
+  margin-left:6px;letter-spacing:.04em;
+}
+
+/* ============================================================
+   UTILITY
+   ============================================================ */
+.empty-state{text-align:center;padding:60px 20px;}
+.empty-char{font-family:'Noto Serif SC',serif;font-size:64px;color:var(--ink-15);margin-bottom:16px;}
+.empty-title{font-size:18px;font-weight:700;color:var(--ink);margin-bottom:8px;}
+.empty-sub{font-size:14px;color:var(--ink-50);margin-bottom:24px;}
+.loading-screen{min-height:50vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;}
+.loading-char{font-family:'Noto Serif SC',serif;font-size:52px;color:var(--red);animation:pulse 1.5s infinite;}
+.divider{height:1px;background:var(--ink-07);margin:20px 0;}
+.page-title{font-family:'Playfair Display',serif;font-size:32px;color:var(--ink);margin-bottom:6px;}
+.page-sub{font-size:15px;color:var(--ink-50);margin-bottom:28px;}
+.section-label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin-bottom:12px;}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:900px){
+  .hero{flex-direction:column;padding:80px 24px 48px;gap:40px;}
+  .hero-right{flex:none;width:100%;}
+  .stats-grid{grid-template-columns:repeat(2,1fr);}
+  .steps-grid{grid-template-columns:1fr;}
+  .pricing-grid{grid-template-columns:1fr;}
+  .profile-stats{margin-left:0;width:100%;grid-template-columns:repeat(3,1fr);}
+  .profile-hero{flex-direction:column;text-align:center;}
+}
+@media(max-width:600px){
+  .how-section,.benefits-section,.pricing-section{padding:60px 20px;}
+  .nav-links{display:none;}
+  .streak-right{display:none;}
+  .test-opts{grid-template-columns:1fr;}
+  .options-2{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     NAVIGATION
+══════════════════════════════════════════ -->
+<nav id="nav">
+  <div class="nav-logo" onclick="goHome()">
+    <span class="nav-logo-char">汉</span>
+    <span class="nav-logo-text">Hanji</span>
+  </div>
+  <div class="nav-links" id="navLinks">
+    <button class="nav-link" id="nl-dashboard" onclick="showPage('dashboard')" style="display:none">Dashboard</button>
+    <button class="nav-link" id="nl-vocab" onclick="showPage('vocab-page')" style="display:none">Vocabulary</button>
+    <button class="nav-link" id="nl-rankings" onclick="showPage('rankings-page');loadRankings()">Rankings</button>
+    <button class="nav-link" id="nl-profile" onclick="showPage('profile-page')" style="display:none">Profile</button>
+  </div>
+  <div class="nav-right">
+    <!-- Shown when logged out -->
+    <div id="navAuthBtns">
+      <button class="btn btn-ghost btn-sm" onclick="openAuth('login')">Log in</button>
+      <button class="btn btn-red btn-sm" onclick="openAuth('register')">Start Free</button>
+    </div>
+    <!-- Shown when logged in -->
+    <div id="navUserArea" style="display:none">
+      <div class="nav-streak" id="navStreak" style="margin-right:12px">🔥 0</div>
+      <button class="nav-user-btn" onclick="showPage('profile-page')">
+        <div class="nav-avatar" id="navAvatar">汉</div>
+        <span class="nav-username" id="navUsername">User</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════
+     LANDING PAGE
+══════════════════════════════════════════ -->
+<div id="landing" class="page active">
+
+  <!-- Hero -->
+  <div style="background:var(--cream)">
+    <div class="hero">
+      <div class="hero-left">
+        <div class="hero-tag"><span class="hero-dot"></span> HSK 1 to HSK 6</div>
+        <h1 class="hero-title">
+          Pass the HSK<br/><em>Faster with Hanji</em>
+        </h1>
+        <p class="hero-sub">
+          Learn Chinese through short daily lessons designed specifically for HSK exams. Science-backed. Exam-focused. Actually works.
+        </p>
+        <div class="hero-cta">
+          <button class="btn btn-red btn-lg" onclick="openAuth('register')">Start Learning Free →</button>
+          <button class="btn btn-outline btn-lg" onclick="showPage('rankings-page');loadRankings()">See Rankings</button>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-card">
+          <div class="hero-card-label">Today's Word</div>
+          <div class="hero-char" id="heroChar">学</div>
+          <div class="hero-pinyin" id="heroPinyin">xué</div>
+          <div class="hero-meaning" id="heroMeaning">to study / to learn</div>
+          <div class="hero-options" id="heroOpts">
+            <div class="hero-opt" id="ho1">🍎 eat</div>
+            <div class="hero-opt correct" id="ho2">📚 study</div>
+            <div class="hero-opt" id="ho3">😴 sleep</div>
+            <div class="hero-opt" id="ho4">🏃 run</div>
+          </div>
+          <div class="hero-stats-row">
+            <div class="hero-stat"><div class="hero-stat-val">150</div><div class="hero-stat-label">HSK 1 Words</div></div>
+            <div class="hero-stat"><div class="hero-stat-val">6</div><div class="hero-stat-label">HSK Levels</div></div>
+            <div class="hero-stat"><div class="hero-stat-val">SRS</div><div class="hero-stat-label">Review System</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- How it works -->
+  <div class="how-section">
+    <div class="how-inner">
+      <div class="section-tag">How Hanji Works</div>
+      <h2 class="section-title">One loop. Repeated until<br/><em style="font-style:italic">mastery.</em></h2>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <span class="step-icon">📖</span>
+          <div class="step-title">Learn</div>
+          <div class="step-desc">Each lesson introduces new words and grammar with clear explanations, pinyin, and real example sentences.</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <span class="step-icon">✏️</span>
+          <div class="step-title">Practice</div>
+          <div class="step-desc">Rotating exercises keep you engaged. Multiple choice, matching, and sentence building. Never the same twice.</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <span class="step-icon">🎯</span>
+          <div class="step-title">Test & Advance</div>
+          <div class="step-desc">Pass the mini-test to unlock the next step. Fail and get targeted practice on your weak points only.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Benefits -->
+  <div class="benefits-section">
+    <div class="benefits-inner">
+      <div class="section-tag">Why Hanji</div>
+      <h2 style="font-family:'Playfair Display',serif;font-size:clamp(28px,4vw,48px);color:var(--ink);margin-bottom:0;line-height:1.15;">
+        Built for HSK.<br/>Not for casual learning.
+      </h2>
+      <div class="benefits-grid">
+        <div class="benefit-card">
+          <div class="benefit-icon bi-red">🎯</div>
+          <div class="benefit-title">HSK-Focused Content</div>
+          <div class="benefit-desc">Every single word and grammar point maps directly to official HSK vocabulary lists. No fluff.</div>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon bi-gold">⏱️</div>
+          <div class="benefit-title">5-Minute Daily Lessons</div>
+          <div class="benefit-desc">Short lessons you can do anywhere. Consistency beats intensity — we designed for real life schedules.</div>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon bi-jade">🧠</div>
+          <div class="benefit-title">Spaced Repetition</div>
+          <div class="benefit-desc">Words resurface at the exact moment you're about to forget them. 3× more retention with the same time.</div>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon bi-red">🔥</div>
+          <div class="benefit-title">Daily Streak System</div>
+          <div class="benefit-desc">Habit-forming psychology keeps you consistent. The streak motivates more than any reminder notification.</div>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon bi-gold">📊</div>
+          <div class="benefit-title">Clear Progress</div>
+          <div class="benefit-desc">Always know exactly how many words you know, what's left, and what score you'd get today if you took the exam.</div>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon bi-ink">🏆</div>
+          <div class="benefit-title">Live Rankings</div>
+          <div class="benefit-desc">Compete with learners globally. Social accountability is one of the strongest learning motivators known.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pricing -->
+  <div class="pricing-section">
+    <div class="pricing-inner">
+      <div class="section-tag" style="text-align:center">Pricing</div>
+      <h2 style="font-family:'Playfair Display',serif;font-size:clamp(28px,4vw,44px);color:var(--ink);line-height:1.15;">
+        Free to start.<br/>Powerful when you're serious.
+      </h2>
+      <div class="pricing-grid">
+        <div class="pricing-card">
+          <div class="pricing-name">Free Plan</div>
+          <div class="pricing-price">¥0 <span>/ forever</span></div>
+          <div class="pricing-desc">Full access to learn Chinese and prepare for HSK exams.</div>
+          <ul class="pricing-features">
+            <li class="pricing-feature"><span class="pf-check">✓</span>Full lesson access (HSK 1–6)</li>
+            <li class="pricing-feature"><span class="pf-check">✓</span>Basic vocabulary & grammar</li>
+            <li class="pricing-feature"><span class="pf-check">✓</span>Daily learning path</li>
+            <li class="pricing-feature"><span class="pf-check">✓</span>Streak & XP system</li>
+            <li class="pricing-feature"><span class="pf-x">✗</span>Limited daily practice</li>
+            <li class="pricing-feature"><span class="pf-x">✗</span>Ads after lessons</li>
+            <li class="pricing-feature"><span class="pf-x">✗</span>No mock HSK exams</li>
+          </ul>
+          <button class="btn btn-outline" style="width:100%" onclick="openAuth('register')">Get Started Free</button>
+        </div>
+        <div class="pricing-card featured">
+          <div class="pricing-badge">Best Value</div>
+          <div class="pricing-name">Premium</div>
+          <div class="pricing-price">¥14 <span>/ month</span></div>
+          <div class="pricing-desc">¥99/year — save 41%. For serious HSK exam candidates.</div>
+          <ul class="pricing-features">
+            <li class="pricing-feature"><span class="pf-check">✓</span>Everything in Free</li>
+            <li class="pricing-feature"><span class="pf-check">✓</span>No ads. Ever.</li>
+            <li class="pricing-feature"><span class="pf-check">✓</span>Unlimited practice & review</li>
+            <li class="pricing-feature"><span class="pf-check">✓</span>Full HSK mock exams</li>
+            <li class="pricing-feature"><span class="pf-check">✓</span>Weakness analysis</li>
+            <li class="pricing-feature"><span class="pf-check">✓</span>Streak shield protection</li>
+            <li class="pricing-feature"><span class="pf-check">✓</span>1.5× XP boost</li>
+          </ul>
+          <button class="btn btn-red" style="width:100%" onclick="openAuth('register')">Start Free → Upgrade Later</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="landing-footer">
+    <div class="landing-footer-logo">汉记</div>
+    <p>© 2025 Hanji · Pass the HSK Faster</p>
+    <p style="margin-top:6px"><a href="#">Privacy Policy</a> · <a href="#">Terms</a></p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     AUTH MODAL
+══════════════════════════════════════════ -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal" style="position:relative">
+    <button class="modal-close" onclick="closeAuth()">✕</button>
+    <div class="modal-logo">
+      <span class="modal-logo-char">汉</span>
+      <span class="modal-logo-text">Hanji</span>
+    </div>
+    <h2 class="modal-title" id="modalTitle">Welcome back</h2>
+    <p class="modal-sub" id="modalSub">Continue your HSK journey</p>
+    <div class="tab-row">
+      <button class="tab-btn active" id="tabLogin" onclick="switchAuthTab('login')">Log In</button>
+      <button class="tab-btn" id="tabReg" onclick="switchAuthTab('register')">Register</button>
+    </div>
+    <div id="authAlert"></div>
+    <!-- Login form -->
+    <div id="loginForm">
+      <div class="form-group"><label class="label">Email</label><input type="email" class="input" id="loginEmail" placeholder="you@example.com" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+      <div class="form-group"><label class="label">Password</label><input type="password" class="input" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+      <button class="btn btn-red" style="width:100%;margin-top:4px" onclick="doLogin()" id="loginBtn">Log In</button>
+    </div>
+    <!-- Register form -->
+    <div id="registerForm" style="display:none">
+      <div class="form-group"><label class="label">Full Name</label><input type="text" class="input" id="regName" placeholder="Your name"/></div>
+      <div class="form-group"><label class="label">Email</label><input type="email" class="input" id="regEmail" placeholder="you@example.com"/></div>
+      <div class="form-group"><label class="label">Password</label><input type="password" class="input" id="regPass" placeholder="At least 6 characters"/></div>
+      <button class="btn btn-red" style="width:100%;margin-top:4px" onclick="doRegister()" id="registerBtn">Create Free Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     ONBOARDING
+══════════════════════════════════════════ -->
+<div id="onboarding" class="page">
+  <div class="onboard-wrap">
+    <div class="onboard-progress" id="onboardProgress">
+      <div class="onboard-pip done" id="pip1"></div>
+      <div class="onboard-pip" id="pip2"></div>
+      <div class="onboard-pip" id="pip3"></div>
+    </div>
+
+    <!-- Step 1: Experience -->
+    <div class="onboard-step active" id="ob-step1">
+      <div class="section-label">Welcome to Hanji</div>
+      <h2 class="onboard-title">Do you already know Chinese?</h2>
+      <p class="onboard-sub">This helps us put you at the right starting level.</p>
+      <div class="choice-grid">
+        <div class="choice-card" onclick="selectChoice(this,'beginner')">
+          <span class="choice-icon">🌱</span>
+          <div><div class="choice-title">I am a complete beginner</div><div class="choice-desc">Start from HSK 1 — the very basics</div></div>
+        </div>
+        <div class="choice-card" onclick="selectChoice(this,'some')">
+          <span class="choice-icon">📖</span>
+          <div><div class="choice-title">I know a little Chinese</div><div class="choice-desc">I know some words but need to improve</div></div>
+        </div>
+        <div class="choice-card" onclick="selectChoice(this,'test')">
+          <span class="choice-icon">🎯</span>
+          <div><div class="choice-title">Test my current level</div><div class="choice-desc">Take a 10-question placement test</div></div>
+        </div>
+      </div>
+      <button class="btn btn-red btn-lg" onclick="nextOnboardStep()" id="ob1Btn" disabled>Continue →</button>
+    </div>
+
+    <!-- Step 2: Goal -->
+    <div class="onboard-step" id="ob-step2">
+      <div class="section-label">Your Goal</div>
+      <h2 class="onboard-title">Which HSK are you aiming for?</h2>
+      <p class="onboard-sub">You can change this anytime. We'll build your path from there.</p>
+      <div class="choice-grid">
+        <div class="choice-card" onclick="selectHSKGoal(this,1)"><span class="choice-icon">1️⃣</span><div><div class="choice-title">HSK 1 — Beginner</div><div class="choice-desc">150 words. Basic survival Chinese.</div></div></div>
+        <div class="choice-card" onclick="selectHSKGoal(this,2)"><span class="choice-icon">2️⃣</span><div><div class="choice-title">HSK 2 — Elementary</div><div class="choice-desc">300 words. Simple conversations.</div></div></div>
+        <div class="choice-card" onclick="selectHSKGoal(this,3)"><span class="choice-icon">3️⃣</span><div><div class="choice-title">HSK 3 — Intermediate</div><div class="choice-desc">600 words. Everyday topics.</div></div></div>
+        <div class="choice-card" onclick="selectHSKGoal(this,4)"><span class="choice-icon">4️⃣</span><div><div class="choice-title">HSK 4 — Upper Intermediate</div><div class="choice-desc">1200 words. Wide range of topics.</div></div></div>
+      </div>
+      <button class="btn btn-red btn-lg" onclick="nextOnboardStep()" id="ob2Btn" disabled>Continue →</button>
+    </div>
+
+    <!-- Step 3: Daily Goal -->
+    <div class="onboard-step" id="ob-step3">
+      <div class="section-label">Daily Habit</div>
+      <h2 class="onboard-title">How many words per day?</h2>
+      <p class="onboard-sub">Research shows 10 words/day is the sweet spot for retention without burnout.</p>
+      <div class="goal-opts" style="margin-bottom:32px;justify-content:center" id="obGoalOpts">
+        <button class="goal-opt-btn" onclick="selectDailyGoal(5)">5</button>
+        <button class="goal-opt-btn sel" onclick="selectDailyGoal(10)">10</button>
+        <button class="goal-opt-btn" onclick="selectDailyGoal(20)">20</button>
+        <button class="goal-opt-btn" onclick="selectDailyGoal(30)">30</button>
+      </div>
+      <button class="btn btn-red btn-lg" onclick="finishOnboarding()" id="ob3Btn">Start Learning →</button>
+    </div>
+
+    <!-- Placement test step -->
+    <div class="onboard-step" id="ob-placement">
+      <div class="section-label">Placement Test</div>
+      <h2 class="onboard-title">Let's find your level</h2>
+      <p class="onboard-sub">10 quick questions. Takes about 2 minutes.</p>
+      <div class="test-card" id="placementCard">
+        <div class="test-q-num" id="ptNum">Question 1 of 10</div>
+        <div class="test-q" id="ptQuestion"></div>
+        <div class="test-opts" id="ptOpts"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     DASHBOARD
+══════════════════════════════════════════ -->
+<div id="dashboard" class="page">
+  <div class="dash-wrap">
+    <div class="dash-header">
+      <div>
+        <div class="dash-greeting">Good <em id="dashTime">day</em>, <span id="dashName">Learner</span></div>
+        <div class="dash-date" id="dashDate"></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="logout()" style="color:var(--ink-30)">Log out</button>
+    </div>
+
+    <!-- Streak -->
+    <div class="streak-banner">
+      <div class="streak-left">
+        <div class="streak-flame">🔥</div>
+        <div>
+          <div class="streak-num" id="dashStreak">0</div>
+          <div class="streak-text">Day Streak</div>
+        </div>
+      </div>
+      <div class="streak-right">
+        <div class="streak-stat">
+          <div class="streak-stat-val" id="dashXP">0</div>
+          <div class="streak-stat-label">Total XP</div>
+        </div>
+        <div class="streak-stat">
+          <div class="streak-stat-val" id="dashWords">0</div>
+          <div class="streak-stat-label">Words Known</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-box-icon">📚</div><div class="stat-box-val" id="statToday">0</div><div class="stat-box-label">Words Today</div></div>
+      <div class="stat-box"><div class="stat-box-icon">⭐</div><div class="stat-box-val" id="statMastered">0</div><div class="stat-box-label">Mastered</div></div>
+      <div class="stat-box"><div class="stat-box-icon">🎯</div><div class="stat-box-val" id="statLevel">1</div><div class="stat-box-label">HSK Level</div></div>
+      <div class="stat-box"><div class="stat-box-icon">🏆</div><div class="stat-box-val" id="statLongest">0</div><div class="stat-box-label">Best Streak</div></div>
+    </div>
+
+    <!-- Daily goal -->
+    <div class="goal-card">
+      <div class="goal-header">
+        <div class="goal-title">📌 Daily Goal</div>
+        <div class="goal-count"><span id="goalDone">0</span> / <span id="goalTarget">10</span> words</div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="goalBar" style="width:0%"></div></div>
+      <div class="goal-msg" id="goalMsg">Start today's session to keep your streak alive! 💪</div>
+    </div>
+
+    <!-- Learning Path -->
+    <div class="path-section">
+      <div class="path-title">Your Learning Path</div>
+      <div id="learningPath"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     LESSON PAGE
+══════════════════════════════════════════ -->
+<div id="lesson-page" class="page">
+  <div class="lesson-wrap">
+    <div class="lesson-header">
+      <div class="lesson-back" onclick="showPage('dashboard')">←</div>
+      <div class="lesson-progress-wrap">
+        <div class="lesson-phase" id="lessonPhaseLabel">LEARN PHASE</div>
+        <div class="progress-bar"><div class="progress-fill" id="lessonProgBar" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="phase-tabs">
+      <div class="phase-tab active" id="ptab-learn">Learn</div>
+      <div class="phase-tab" id="ptab-practice">Practice</div>
+      <div class="phase-tab" id="ptab-test">Test</div>
+    </div>
+
+    <!-- Learn Phase -->
+    <div id="learn-phase">
+      <div class="word-card">
+        <div class="wc-hsk" id="wcHsk">HSK 1</div>
+        <div class="wc-char" id="wcChar">学</div>
+        <div class="wc-pinyin" id="wcPinyin">xué</div>
+        <div class="wc-meaning" id="wcMeaning">to study</div>
+        <div class="wc-pos" id="wcPos">VERB</div>
+        <button class="wc-audio" onclick="speakWord()" id="wcAudio" title="Listen">🔊</button>
+      </div>
+      <div class="usage-note">
+        <div class="un-label">💡 Usage Note</div>
+        <div class="un-text" id="wcUsage">Loading...</div>
+      </div>
+      <div class="examples-box" id="wcExamples"></div>
+      <div class="learn-nav">
+        <button class="btn btn-outline" onclick="prevLearnWord()" id="prevWordBtn">← Prev</button>
+        <button class="btn btn-red" onclick="nextLearnWord()" id="nextWordBtn">Next →</button>
+      </div>
+    </div>
+
+    <!-- Practice Phase -->
+    <div id="practice-phase" style="display:none">
+      <div class="exercise-card">
+        <div class="ex-type-label" id="exTypeLabel">MULTIPLE CHOICE</div>
+        <div class="ex-prompt" id="exPrompt"></div>
+        <div id="exOptionsWrap"></div>
+      </div>
+      <div id="exFeedback" style="display:none"></div>
+      <button class="btn btn-red" id="exNextBtn" style="display:none;margin:0 auto" onclick="nextExercise()">Continue →</button>
+    </div>
+
+    <!-- Test Phase -->
+    <div id="test-phase" style="display:none">
+      <div style="text-align:center;margin-bottom:24px">
+        <div class="section-label">Mini Test</div>
+        <h3 class="f-display" style="font-size:24px;color:var(--ink)">Prove you know it</h3>
+        <p style="font-size:14px;color:var(--ink-50);margin-top:4px">Pass 4 out of 5 to unlock the next lesson</p>
+      </div>
+      <div class="exercise-card">
+        <div class="ex-type-label" id="testTypeLabel">QUESTION 1 OF 5</div>
+        <div class="ex-prompt" id="testPrompt"></div>
+        <div id="testOptionsWrap"></div>
+      </div>
+      <div id="testFeedback" style="display:none"></div>
+      <button class="btn btn-red" id="testNextBtn" style="display:none;margin:0 auto" onclick="nextTestQuestion()">Next Question →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Lesson completion overlay -->
+<div class="completion-overlay" id="completionOverlay">
+  <div class="completion-card">
+    <span class="completion-emoji" id="compEmoji">🎉</span>
+    <div class="completion-title" id="compTitle">Lesson Complete!</div>
+    <div class="completion-sub" id="compSub">Amazing work. Keep the momentum going!</div>
+    <div class="xp-earned">✨ +<span id="compXP">50</span> XP</div>
+    <div class="new-badges-row" id="compBadges"></div>
+    <!-- Ad zone (free users only) -->
+    <div class="ad-zone" id="compAdZone" style="display:none">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Advertisement</div>
+      <div style="font-size:13px;color:var(--ink-50)">Ad space — upgrade to Premium to remove ads</div>
+      <button class="btn btn-outline btn-sm" style="margin-top:10px" onclick="showUpgradePrompt()">Remove Ads →</button>
+    </div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-outline" onclick="closeCompletion()">Back to Dashboard</button>
+      <button class="btn btn-red" onclick="startNextLesson()">Next Lesson →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Upgrade prompt overlay -->
+<div class="modal-overlay" id="upgradeModal">
+  <div class="modal" style="max-width:480px;position:relative">
+    <button class="modal-close" onclick="document.getElementById('upgradeModal').classList.remove('open')">✕</button>
+    <div style="text-align:center;margin-bottom:20px">
+      <span style="font-size:48px">⚡</span>
+      <h2 class="f-display" style="font-size:28px;color:var(--ink);margin:12px 0 6px">Unlock Premium</h2>
+      <p style="font-size:14px;color:var(--ink-50)">Reach your HSK goal faster with these tools</p>
+    </div>
+    <div class="premium-perks">
+      <div class="premium-perk" style="color:var(--ink);background:var(--ink-07);border-radius:8px;padding:10px 14px">🚫 No ads ever</div>
+      <div class="premium-perk" style="color:var(--ink);background:var(--ink-07);border-radius:8px;padding:10px 14px">📝 Full HSK mock exams</div>
+      <div class="premium-perk" style="color:var(--ink);background:var(--ink-07);border-radius:8px;padding:10px 14px">🛡️ Streak shield protection</div>
+      <div class="premium-perk" style="color:var(--ink);background:var(--ink-07);border-radius:8px;padding:10px 14px">✨ 1.5× XP boost</div>
+      <div class="premium-perk" style="color:var(--ink);background:var(--ink-07);border-radius:8px;padding:10px 14px">∞ Unlimited practice sessions</div>
+    </div>
+    <div style="text-align:center;margin:20px 0">
+      <div style="font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:var(--red)">¥14 <span style="font-size:16px;color:var(--ink-30);font-family:'DM Sans',sans-serif">/month</span></div>
+      <div style="font-size:13px;color:var(--ink-50);margin-top:4px">Or ¥99/year — save 41%</div>
+    </div>
+    <button class="btn btn-red" style="width:100%;margin-bottom:10px" onclick="joinWaitlist()">Join Premium Waitlist →</button>
+    <p style="font-size:12px;color:var(--ink-30);text-align:center">Payments launching soon. Join waitlist to be notified first.</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     VOCABULARY PAGE
+══════════════════════════════════════════ -->
+<div id="vocab-page" class="page">
+  <div class="vocab-wrap">
+    <div class="section-label">Your Vocabulary</div>
+    <h2 class="page-title">All Learned Words</h2>
+    <p class="page-sub" id="vocabCountLabel">Loading your collection...</p>
+    <div class="vocab-filters">
+      <button class="filter-btn active" onclick="filterVocab('all',this)">All</button>
+      <button class="filter-btn" onclick="filterVocab('learning',this)">Learning</button>
+      <button class="filter-btn" onclick="filterVocab('reviewing',this)">Reviewing</button>
+      <button class="filter-btn" onclick="filterVocab('mastered',this)">Mastered</button>
+    </div>
+    <div class="vocab-grid" id="vocabGrid"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     RANKINGS PAGE
+══════════════════════════════════════════ -->
+<div id="rankings-page" class="page">
+  <div class="rankings-wrap">
+    <div class="section-label">Global Rankings</div>
+    <h2 class="page-title">Leaderboard</h2>
+    <p class="page-sub">Top learners ranked by XP. Updated live.</p>
+    <div class="rank-list" id="rankList">
+      <div class="loading-screen"><div class="loading-char">排</div><div style="color:var(--ink-30)">Loading...</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PROFILE PAGE
+══════════════════════════════════════════ -->
+<div id="profile-page" class="page">
+  <div class="profile-wrap">
+    <div class="profile-hero">
+      <div class="profile-avatar-lg" id="profAvatarLg">汉</div>
+      <div style="flex:1;min-width:0">
+        <div class="profile-name" id="profName">Learner</div>
+        <div class="profile-email" id="profEmail"></div>
+        <div class="profile-level-tag" id="profLevelTag">HSK 1 Student</div>
+      </div>
+      <div class="profile-stats">
+        <div class="ps-item"><div class="ps-val" id="profXP">0</div><div class="ps-label">XP</div></div>
+        <div class="ps-item"><div class="ps-val" id="profStreak">0</div><div class="ps-label">Streak</div></div>
+        <div class="ps-item"><div class="ps-val" id="profWords">0</div><div class="ps-label">Words</div></div>
+      </div>
+    </div>
+
+    <!-- Premium card -->
+    <div class="premium-card" id="premiumCard">
+      <div class="premium-title">🚀 Unlock Premium</div>
+      <div class="premium-sub">Reach your HSK goal 2× faster with advanced tools</div>
+      <div class="premium-perks">
+        <div class="premium-perk"><span class="pp-icon">🚫</span>No ads</div>
+        <div class="premium-perk"><span class="pp-icon">📝</span>Full mock HSK exams</div>
+        <div class="premium-perk"><span class="pp-icon">🛡️</span>Streak shield</div>
+        <div class="premium-perk"><span class="pp-icon">✨</span>1.5× XP boost</div>
+      </div>
+      <div class="premium-price">¥14<span style="font-size:16px;color:rgba(255,255,255,.4);font-family:'DM Sans',sans-serif">/mo</span></div>
+      <div class="premium-price-sub">¥99/year · save 41%</div>
+      <button class="btn btn-gold" onclick="joinWaitlist()">Join Premium Waitlist →</button>
+    </div>
+
+    <!-- Edit profile -->
+    <div class="profile-section">
+      <div class="ps-title">Edit Profile</div>
+      <div class="edit-form">
+        <div class="form-group"><label class="label">Display Name</label><input type="text" class="input" id="editUsername" placeholder="Your name"/></div>
+        <div class="form-group"><label class="label">Bio</label><input type="text" class="input" id="editBio" placeholder="Tell the community about yourself..."/></div>
+        <div class="form-group">
+          <label class="label">Daily Word Goal</label>
+          <div class="goal-opts" id="profileGoalOpts">
+            <button class="goal-opt-btn" onclick="selectProfileGoal(5)">5</button>
+            <button class="goal-opt-btn sel" onclick="selectProfileGoal(10)">10</button>
+            <button class="goal-opt-btn" onclick="selectProfileGoal(20)">20</button>
+            <button class="goal-opt-btn" onclick="selectProfileGoal(30)">30</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="label">Target HSK Level</label>
+          <select class="input" id="editHskLevel">
+            <option value="1">HSK 1 — Beginner (150 words)</option>
+            <option value="2">HSK 2 — Elementary (300 words)</option>
+            <option value="3">HSK 3 — Intermediate (600 words)</option>
+            <option value="4">HSK 4 — Upper Intermediate (1200 words)</option>
+            <option value="5">HSK 5 — Advanced (2500 words)</option>
+            <option value="6">HSK 6 — Mastery (5000 words)</option>
+          </select>
+        </div>
+        <div id="profileMsg"></div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-red" onclick="saveProfile()" id="saveProfileBtn">Save Changes</button>
+          <button class="btn btn-outline" onclick="logout()" style="color:var(--red)">Log Out</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Badges -->
+    <div class="profile-section">
+      <div class="ps-title">Badges & Achievements</div>
+      <div class="badges-wrap" id="profBadges"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- ══════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════ -->
+<script>
+'use strict';
+
+// ============================================================
+// SUPABASE CONFIG
+// ============================================================
+const SUPABASE_URL  = 'https://wppuesklskfnrfqsdstk.supabase.co';
+const SUPABASE_KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndwcHVlc2tsc2tmbnJmcXNkc3RrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM0OTA5MzIsImV4cCI6MjA4OTA2NjkzMn0.A0_9hd2ifdtqMzwINFG2Is6ggzzAoQDeN2XERdnMnZ8';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ============================================================
+// HSK 1 VOCABULARY DATA
+// ============================================================
+const HSK1 = [
+  {id:'h1_1',  ch:'你好',  py:'nǐ hǎo',    en:'Hello',              pos:'greeting',  usage:'Standard Mandarin greeting. 你=you, 好=good. More formal: 您好 (nín hǎo).', ex:[{cn:'你好！你叫什么名字？',py:'Nǐ hǎo! Nǐ jiào shénme míngzi?',en:"Hello! What is your name?"},{cn:'老师，你好！',py:'Lǎoshī, nǐ hǎo!',en:'Hello, teacher!'}]},
+  {id:'h1_2',  ch:'谢谢',  py:'xiè xie',   en:'Thank you',           pos:'expression',usage:'Gratitude. Strengthen: 非常谢谢 (very much thanks). Reply: 不客气 (you\'re welcome).', ex:[{cn:'谢谢你的帮助！',py:'Xiè xie nǐ de bāngzhù!',en:'Thank you for your help!'},{cn:'非常谢谢。',py:'Fēicháng xiè xie.',en:'Thank you very much.'}]},
+  {id:'h1_3',  ch:'我',    py:'wǒ',         en:'I / Me',              pos:'pronoun',   usage:'1st person singular. Add 们→我们 (we/us). Appears in almost every sentence!', ex:[{cn:'我是学生。',py:'Wǒ shì xuésheng.',en:'I am a student.'},{cn:'我喜欢学中文。',py:'Wǒ xǐhuān xué Zhōngwén.',en:'I like studying Chinese.'}]},
+  {id:'h1_4',  ch:'你',    py:'nǐ',         en:'You',                 pos:'pronoun',   usage:'Informal "you". Formal: 您 (nín). Plural: 你们 (nǐmen).', ex:[{cn:'你好吗？',py:'Nǐ hǎo ma?',en:'How are you?'},{cn:'你叫什么名字？',py:'Nǐ jiào shénme míngzi?',en:'What is your name?'}]},
+  {id:'h1_5',  ch:'是',    py:'shì',        en:'To be (am/is/are)',   pos:'verb',      usage:'Links subject to noun (identity). NEVER use before adjectives. Negate: 不是. Q: add 吗.', ex:[{cn:'我是老师。',py:'Wǒ shì lǎoshī.',en:'I am a teacher.'},{cn:'你是学生吗？',py:'Nǐ shì xuésheng ma?',en:'Are you a student?'}]},
+  {id:'h1_6',  ch:'不',    py:'bù/bú',      en:'Not / No',            pos:'adverb',    usage:'Main negation. Tone change: bù normally, bú before 4th tone (不是=bú shì).', ex:[{cn:'我不是学生。',py:'Wǒ bú shì xuésheng.',en:'I am not a student.'},{cn:'我不喜欢咖啡。',py:'Wǒ bù xǐhuān kāfēi.',en:"I don't like coffee."}]},
+  {id:'h1_7',  ch:'好',    py:'hǎo',        en:'Good / Fine / OK',    pos:'adjective', usage:'Very versatile! 你好 (hello), 好的 (OK), 好吃 (delicious), 好看 (pretty), 好玩 (fun).', ex:[{cn:'今天天气很好。',py:'Jīntiān tiānqì hěn hǎo.',en:'The weather is good today.'},{cn:'好的，没问题。',py:'Hǎo de, méi wèntí.',en:'OK, no problem.'}]},
+  {id:'h1_8',  ch:'有',    py:'yǒu',        en:'Have / There is',     pos:'verb',      usage:'Means "to have" AND "there is/are". Negate with 没有 — NEVER 不有. Critical rule!', ex:[{cn:'我有一个姐姐。',py:'Wǒ yǒu yīgè jiějie.',en:'I have an older sister.'},{cn:'这里有咖啡吗？',py:'Zhèlǐ yǒu kāfēi ma?',en:'Is there coffee here?'}]},
+  {id:'h1_9',  ch:'吃',    py:'chī',        en:'To eat',              pos:'verb',      usage:'"Have you eaten?" (你吃饭了吗?) is actually a common greeting in China!', ex:[{cn:'你吃饭了吗？',py:'Nǐ chī fàn le ma?',en:'Have you eaten? (greeting)'},{cn:'我喜欢吃中国菜。',py:'Wǒ xǐhuān chī Zhōngguó cài.',en:'I like Chinese food.'}]},
+  {id:'h1_10', ch:'喝',    py:'hē',         en:'To drink',            pos:'verb',      usage:'喝水 (water), 喝茶 (tea), 喝咖啡 (coffee). Water radical 氵 in many liquid characters.', ex:[{cn:'我喜欢喝茶。',py:'Wǒ xǐhuān hē chá.',en:'I like to drink tea.'},{cn:'你喝什么？',py:'Nǐ hē shénme?',en:'What would you like to drink?'}]},
+  {id:'h1_11', ch:'去',    py:'qù',         en:'To go',               pos:'verb',      usage:'Subject + 去 + Place. Opposite: 来 (come). 去+verb = go and do: 去买 (go buy).', ex:[{cn:'我要去学校。',py:'Wǒ yào qù xuéxiào.',en:'I want to go to school.'},{cn:'你去哪里？',py:'Nǐ qù nǎlǐ?',en:'Where are you going?'}]},
+  {id:'h1_12', ch:'来',    py:'lái',        en:'To come',             pos:'verb',      usage:'Movement toward speaker. Opposite of 去. 欢迎来中国 (Welcome to China)!', ex:[{cn:'你来我家吧。',py:'Nǐ lái wǒ jiā ba.',en:'Come to my home.'},{cn:'欢迎来中国！',py:'Huānyíng lái Zhōngguó!',en:'Welcome to China!'}]},
+  {id:'h1_13', ch:'学习',  py:'xué xí',    en:'To study / learn',    pos:'verb',      usage:'学=learn, 习=practice. Motto: 好好学习，天天向上 (Study well, improve every day!)!', ex:[{cn:'我每天学习中文。',py:'Wǒ měitiān xuéxí Zhōngwén.',en:'I study Chinese every day.'},{cn:'你喜欢学习吗？',py:'Nǐ xǐhuān xuéxí ma?',en:'Do you like studying?'}]},
+  {id:'h1_14', ch:'喜欢',  py:'xǐ huān',  en:'To like / enjoy',     pos:'verb',      usage:'Subject + 喜欢 + verb/noun. 喜=happy, 欢=joyful. Negate: 不喜欢.', ex:[{cn:'我喜欢学中文。',py:'Wǒ xǐhuān xué Zhōngwén.',en:'I like learning Chinese.'},{cn:'你喜欢什么颜色？',py:'Nǐ xǐhuān shénme yánsè?',en:'What color do you like?'}]},
+  {id:'h1_15', ch:'今天',  py:'jīn tiān', en:'Today',               pos:'noun',      usage:'今=present, 天=day. Pattern: 昨天 (yesterday), 今天 (today), 明天 (tomorrow).', ex:[{cn:'今天天气怎么样？',py:'Jīntiān tiānqì zěnmeyàng?',en:'How is the weather today?'},{cn:'今天我很忙。',py:'Jīntiān wǒ hěn máng.',en:'I am very busy today.'}]},
+  {id:'h1_16', ch:'朋友',  py:'péng yǒu', en:'Friend',              pos:'noun',      usage:'男朋友 = boyfriend, 女朋友 = girlfriend (literally "male/female friend").', ex:[{cn:'他是我最好的朋友。',py:'Tā shì wǒ zuì hǎo de péngyǒu.',en:'He is my best friend.'},{cn:'你有很多朋友吗？',py:'Nǐ yǒu hěn duō péngyǒu ma?',en:'Do you have many friends?'}]},
+  {id:'h1_17', ch:'什么',  py:'shén me',  en:'What',                pos:'question',  usage:'Question words STAY IN PLACE in Chinese. "What is your name?" = 你叫什么名字?', ex:[{cn:'这是什么？',py:'Zhè shì shénme?',en:'What is this?'},{cn:'你叫什么名字？',py:'Nǐ jiào shénme míngzi?',en:'What is your name?'}]},
+  {id:'h1_18', ch:'可以',  py:'kě yǐ',    en:'Can / May',           pos:'modal',     usage:'Permission. vs 能 (ability) vs 会 (skill). "May I use your phone?" = 我可以用你的手机吗？', ex:[{cn:'我可以进来吗？',py:'Wǒ kěyǐ jìnlái ma?',en:'May I come in?'},{cn:'可以，没问题。',py:'Kěyǐ, méi wèntí.',en:'Sure, no problem.'}]},
+  {id:'h1_19', ch:'要',    py:'yào',       en:'Want / Will / Need',  pos:'modal',     usage:'3 uses: 1) want (我要咖啡) 2) will (我要去) 3) must (你要小心). 不要 = don\'t (command)!', ex:[{cn:'我要一杯咖啡。',py:'Wǒ yào yī bēi kāfēi.',en:'I want a cup of coffee.'},{cn:'你要去哪里？',py:'Nǐ yào qù nǎlǐ?',en:'Where will you go?'}]},
+  {id:'h1_20', ch:'没有',  py:'méi yǒu',  en:'Don\'t have / None',  pos:'verb',      usage:'ONLY way to negate 有. Often shortened to 没 (méi). NEVER say 不有!', ex:[{cn:'我没有钱。',py:'Wǒ méi yǒu qián.',en:"I don't have money."},{cn:'这里没有人。',py:'Zhèlǐ méi yǒu rén.',en:'There is no one here.'}]},
+];
+
+// ============================================================
+// PLACEMENT TEST QUESTIONS
+// ============================================================
+const PLACEMENT_Qs = [
+  {q:'What does 你好 mean?', opts:['Goodbye','Thank you','Hello','Sorry'], ans:2, level:1},
+  {q:'Which means "to eat"?', opts:['喝','去','吃','来'], ans:2, level:1},
+  {q:'How do you say "I like" in Chinese?', opts:['我要','我是','我有','我喜欢'], ans:3, level:1},
+  {q:'What does 学生 mean?', opts:['Teacher','Student','School','Book'], ans:1, level:2},
+  {q:'Which word means "friend"?', opts:['朋友','家人','同事','邻居'], ans:0, level:2},
+  {q:'Complete: 我 ___ 去学校 (I want to go to school)', opts:['是','有','要','可以'], ans:2, level:2},
+  {q:'What does 虽然…但是 express?', opts:['Cause and effect','Although…but','If…then','Not only…but also'], ans:1, level:3},
+  {q:'Which is correct: "I have been to Beijing"?', opts:['我去北京','我去了北京','我去过北京','我会去北京'], ans:2, level:3},
+  {q:'What does 尽管如此 mean?', opts:['Therefore','However','In addition','Nevertheless'], ans:3, level:4},
+  {q:'Which expresses regret about a past action?', opts:['早知道就好了','我应该去','如果我去就好了','要不是因为'], ans:0, level:5},
+];
+
+// ============================================================
+// LEARNING PATH DATA
+// ============================================================
+const LEARNING_PATH = [
+  {id:'step_1', title:'Basic Greetings',   icon:'👋', words:['h1_1','h1_3','h1_4'], xp:50,  desc:'5 words · Greetings'},
+  {id:'step_2', title:'Essential Verbs',   icon:'⚡', words:['h1_5','h1_6','h1_7','h1_8'], xp:60, desc:'4 words · Core verbs'},
+  {id:'step_3', title:'Daily Actions',     icon:'🌅', words:['h1_9','h1_10','h1_11','h1_12'], xp:60, desc:'4 words · Actions'},
+  {id:'step_4', title:'Learning & Feeling',icon:'❤️', words:['h1_13','h1_14','h1_15'], xp:50, desc:'3 words · Emotions'},
+  {id:'step_5', title:'Social Chinese',    icon:'💬', words:['h1_16','h1_17','h1_18','h1_19','h1_20'], xp:70, desc:'5 words · Social'},
+  {id:'step_6', title:'HSK 1 Mini Test',   icon:'🎯', words:[], xp:100, desc:'Test · All words', isTest:true},
+];
+
+const ALL_BADGES = [
+  {id:'first_word',  icon:'🌱', name:'First Step',     desc:'Learn your first word',  cond:'words', val:1},
+  {id:'words_10',    icon:'📚', name:'Word Collector',  desc:'Learn 10 words',         cond:'words', val:10},
+  {id:'words_50',    icon:'🗂️', name:'Word Hoarder',    desc:'Learn 50 words',         cond:'words', val:50},
+  {id:'streak_3',    icon:'🔥', name:'On Fire',         desc:'3-day streak',           cond:'streak',val:3},
+  {id:'streak_7',    icon:'⚡', name:'Week Warrior',    desc:'7-day streak',           cond:'streak',val:7},
+  {id:'streak_30',   icon:'🏆', name:'Monthly Master',  desc:'30-day streak',          cond:'streak',val:30},
+  {id:'hsk1_done',   icon:'🎓', name:'HSK 1 Graduate',  desc:'Complete HSK 1 path',    cond:'special',val:0},
+  {id:'perfectionist',icon:'⭐',name:'Perfectionist',   desc:'100% on a test',         cond:'special',val:0},
+];
+
+// ============================================================
+// APP STATE
+// ============================================================
+let S = {
+  user: null,
+  profile: null,
+  // Onboarding
+  obChoice: null,
+  obHSKGoal: null,
+  obDailyGoal: 10,
+  // Placement test
+  ptIndex: 0,
+  ptCorrect: 0,
+  // Lesson
+  lessonStep: null,
+  learnIndex: 0,
+  lessonWords: [],
+  // Practice
+  practiceQueue: [],
+  practiceIndex: 0,
+  practiceCorrect: 0,
+  // Test
+  testQueue: [],
+  testIndex: 0,
+  testCorrect: 0,
+  // Profile edit
+  profileGoal: 10,
+  // Vocab filter
+  vocabFilter: 'all',
+  // All user words
+  userWords: [],
+  // Completed steps
+  completedSteps: [],
+};
+
+// ============================================================
+// SUPABASE HELPERS
+// ============================================================
+async function getProfile(uid) {
+  const {data, error} = await sb.from('profiles').select('*').eq('id', uid).single();
+  if (error) { console.warn('Profile fetch:', error.message); return null; }
+  return data;
+}
+
+async function upsertProfile(uid, fields) {
+  const {error} = await sb.from('profiles').upsert({id: uid, ...fields}, {onConflict: 'id'});
+  if (error) console.error('Profile upsert:', error.message);
+}
+
+async function createProfileIfNew(user) {
+  const existing = await getProfile(user.id);
+  if (!existing) {
+    await sb.from('profiles').insert({
+      id: user.id,
+      full_name: user.user_metadata?.full_name || user.email.split('@')[0],
+      xp_points: 0, daily_streak: 0, longest_streak: 0,
+      total_words_learned: 0, daily_goal: 10, hsk_level: 1,
+      badges: [], subscription_tier: 'free',
+    });
+    return await getProfile(user.id);
+  }
+  return existing;
+}
+
+async function saveWord(uid, word) {
+  const {error} = await sb.from('user_vocabulary').upsert({
+    user_id: uid, word_id: word.id,
+    chinese: word.ch, pinyin: word.py, english: word.en,
+    times_correct: 0, times_incorrect: 0,
+    next_review_at: new Date(Date.now() + 86400000).toISOString(),
+    learned_at: new Date().toISOString(),
+  }, {onConflict: 'user_id,word_id', ignoreDuplicates: false});
+  if (error) console.error('Save word:', error.message);
+}
+
+async function getUserWords(uid) {
+  const {data, error} = await sb.from('user_vocabulary').select('*').eq('user_id', uid);
+  if (error) { console.error('Get words:', error.message); return []; }
+  return data || [];
+}
+
+async function awardXP(uid, amount, wordsLearned = 0) {
+  if (!S.profile) return {earnedBadges:[]};
+  const profile = S.profile;
+  const newXP = (profile.xp_points || 0) + amount;
+  const newWords = (profile.total_words_learned || 0) + wordsLearned;
+
+  // Streak logic
+  const today = new Date().toDateString();
+  const last = profile.last_study_date ? new Date(profile.last_study_date).toDateString() : null;
+  const yesterday = new Date(Date.now() - 86400000).toDateString();
+  let newStreak = profile.daily_streak || 0;
+  let longest = profile.longest_streak || 0;
+  if (last !== today) {
+    newStreak = (last === yesterday) ? newStreak + 1 : 1;
+    longest = Math.max(longest, newStreak);
+  }
+
+  // Badge check
+  const current = Array.isArray(profile.badges) ? profile.badges : [];
+  const earned = [...current];
+  const earnedNow = [];
+  const check = (id, cond) => {
+    if (!current.includes(id) && cond) { earned.push(id); earnedNow.push(id); }
+  };
+  check('first_word',   newWords >= 1);
+  check('words_10',     newWords >= 10);
+  check('words_50',     newWords >= 50);
+  check('streak_3',     newStreak >= 3);
+  check('streak_7',     newStreak >= 7);
+  check('streak_30',    newStreak >= 30);
+
+  const updates = {
+    xp_points: newXP, total_words_learned: newWords,
+    daily_streak: newStreak, longest_streak: longest,
+    last_study_date: new Date().toISOString(),
+    badges: earned,
+  };
+  await upsertProfile(uid, updates);
+  S.profile = {...S.profile, ...updates};
+  return {earnedBadges: earnedNow.map(id => ALL_BADGES.find(b => b.id === id)).filter(Boolean)};
+}
+
+// ============================================================
+// AUTH
+// ============================================================
+async function doLogin() {
+  const email = val('loginEmail'), pass = val('loginPass');
+  if (!email || !pass) return showAlert('authAlert', 'Please enter email and password.', 'error');
+  setBtnLoad('loginBtn', true, 'Logging in...');
+  const {data, error} = await sb.auth.signInWithPassword({email, password: pass});
+  setBtnLoad('loginBtn', false, 'Log In');
+  if (error) return showAlert('authAlert', error.message, 'error');
+  S.user = data.user;
+  S.profile = await createProfileIfNew(S.user);
+  closeAuth();
+  afterAuth();
+}
+
+async function doRegister() {
+  const name = val('regName'), email = val('regEmail'), pass = val('regPass');
+  if (!email || !pass) return showAlert('authAlert', 'Email and password required.', 'error');
+  if (pass.length < 6) return showAlert('authAlert', 'Password must be at least 6 characters.', 'error');
+  setBtnLoad('registerBtn', true, 'Creating account...');
+  const {data, error} = await sb.auth.signUp({email, password: pass, options:{data:{full_name: name || email.split('@')[0]}}});
+  setBtnLoad('registerBtn', false, 'Create Free Account');
+  if (error) return showAlert('authAlert', error.message, 'error');
+  S.user = data.user;
+  S.profile = await createProfileIfNew(S.user);
+  closeAuth();
+  // New users go to onboarding
+  showPage('onboarding');
+  showToast('Welcome to Hanji! 🎉', 'success');
+}
+
+async function logout() {
+  await sb.auth.signOut();
+  S.user = null; S.profile = null;
+  updateNav(false);
+  showPage('landing');
+}
+
+function afterAuth() {
+  updateNav(true);
+  // If profile has already done onboarding (has hsk_level set), go to dashboard
+  if (S.profile && S.profile.hsk_level) {
+    showPage('dashboard');
+    loadDashboard();
+  } else {
+    showPage('onboarding');
+  }
+}
+
+// ============================================================
+// NAV
+// ============================================================
+function updateNav(loggedIn) {
+  const p = S.profile;
+  eid('navAuthBtns').style.display = loggedIn ? 'none' : 'flex';
+  eid('navUserArea').style.display = loggedIn ? 'flex' : 'none';
+  ['nl-dashboard','nl-vocab','nl-profile'].forEach(id => {
+    const el = eid(id);
+    if (el) el.style.display = loggedIn ? 'block' : 'none';
+  });
+  if (loggedIn && p) {
+    const char = (p.full_name || p.username || 'H')[0].toUpperCase();
+    eid('navAvatar').textContent = char;
+    eid('navUsername').textContent = p.full_name || p.username || 'Learner';
+    eid('navStreak').textContent = `🔥 ${p.daily_streak || 0}`;
+  }
+}
+
+// ============================================================
+// PAGE ROUTING
+// ============================================================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  eid(id)?.classList.add('active');
+  window.scrollTo(0,0);
+  // Update nav active
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  const map = {'dashboard':'nl-dashboard','vocab-page':'nl-vocab','rankings-page':'nl-rankings','profile-page':'nl-profile'};
+  if (map[id]) eid(map[id])?.classList.add('active');
+  // Load page data
+  if (id === 'vocab-page') loadVocabPage();
+  if (id === 'profile-page') loadProfilePage();
+}
+
+function goHome() {
+  if (S.user) { showPage('dashboard'); loadDashboard(); }
+  else showPage('landing');
+}
+
+// ============================================================
+// AUTH MODAL
+// ============================================================
+function openAuth(tab='login') {
+  eid('authModal').classList.add('open');
+  switchAuthTab(tab);
+  eid('authAlert').innerHTML = '';
+}
+function closeAuth() { eid('authModal').classList.remove('open'); }
+function switchAuthTab(tab) {
+  const isLogin = tab === 'login';
+  toggleClass('tabLogin','active',isLogin);
+  toggleClass('tabReg','active',!isLogin);
+  eid('loginForm').style.display = isLogin ? 'block' : 'none';
+  eid('registerForm').style.display = isLogin ? 'none' : 'block';
+  eid('modalTitle').textContent = isLogin ? 'Welcome back' : 'Create your account';
+  eid('modalSub').textContent = isLogin ? 'Continue your HSK journey' : 'Start learning Chinese for free';
+  eid('authAlert').innerHTML = '';
+}
+eid('authModal').addEventListener('click', e => { if(e.target === e.currentTarget) closeAuth(); });
+
+// ============================================================
+// ONBOARDING
+// ============================================================
+let obStep = 1;
+let obExpChoice = null;
+
+function selectChoice(el, val) {
+  document.querySelectorAll('#ob-step1 .choice-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  obExpChoice = val;
+  eid('ob1Btn').disabled = false;
+}
+
+function selectHSKGoal(el, level) {
+  document.querySelectorAll('#ob-step2 .choice-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  S.obHSKGoal = level;
+  eid('ob2Btn').disabled = false;
+}
+
+function selectDailyGoal(n) {
+  S.obDailyGoal = n;
+  document.querySelectorAll('#obGoalOpts .goal-opt-btn').forEach(b => {
+    b.classList.toggle('sel', parseInt(b.textContent) === n);
+  });
+}
+
+function nextOnboardStep() {
+  if (obStep === 1) {
+    if (obExpChoice === 'test') {
+      // Go to placement test
+      eid('ob-step1').classList.remove('active');
+      eid('ob-placement').classList.add('active');
+      eid('pip1').classList.add('done');
+      S.ptIndex = 0; S.ptCorrect = 0;
+      renderPlacementQ();
+      return;
+    }
+    eid('ob-step1').classList.remove('active');
+    eid('ob-step2').classList.add('active');
+    eid('pip1').classList.add('done');
+    obStep = 2;
+  } else if (obStep === 2) {
+    eid('ob-step2').classList.remove('active');
+    eid('ob-step3').classList.add('active');
+    eid('pip2').classList.add('done');
+    obStep = 3;
+  }
+}
+
+async function finishOnboarding() {
+  const level = S.obHSKGoal || 1;
+  const goal = S.obDailyGoal || 10;
+  if (S.user) {
+    await upsertProfile(S.user.id, {hsk_level: level, daily_goal: goal});
+    S.profile = await getProfile(S.user.id);
+  }
+  showPage('dashboard');
+  loadDashboard();
+  showToast('You\'re all set! Start your first lesson 🚀', 'success');
+}
+
+// ── Placement Test ──
+function renderPlacementQ() {
+  const q = PLACEMENT_Qs[S.ptIndex];
+  if (!q) { finishPlacementTest(); return; }
+  eid('ptNum').textContent = `Question ${S.ptIndex + 1} of ${PLACEMENT_Qs.length}`;
+  eid('ptQuestion').textContent = q.q;
+  eid('ptOpts').innerHTML = q.opts.map((o, i) =>
+    `<button class="test-opt" onclick="answerPlacement(this,${i},${q.ans})">${o}</button>`
+  ).join('');
+}
+
+function answerPlacement(btn, chosen, correct) {
+  document.querySelectorAll('.test-opt').forEach(b => b.disabled = true);
+  if (chosen === correct) { btn.classList.add('correct'); S.ptCorrect++; }
+  else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.test-opt')[correct]?.classList.add('correct');
+  }
+  setTimeout(() => {
+    S.ptIndex++;
+    if (S.ptIndex < PLACEMENT_Qs.length) renderPlacementQ();
+    else finishPlacementTest();
+  }, 900);
+}
+
+function finishPlacementTest() {
+  const score = S.ptCorrect;
+  let level = 1;
+  if (score >= 8) level = 4;
+  else if (score >= 6) level = 3;
+  else if (score >= 4) level = 2;
+  S.obHSKGoal = level;
+
+  eid('placementCard').innerHTML = `
+    <div class="test-result">
+      <div style="font-size:14px;color:var(--ink-50);margin-bottom:8px">Your result</div>
+      <div class="result-level">HSK ${level}</div>
+      <div style="font-size:16px;color:var(--ink-70);margin-bottom:20px">
+        You answered ${score} of ${PLACEMENT_Qs.length} correctly
+      </div>
+      <div class="result-breakdown">
+        <div class="rb-item"><div class="rb-label">Vocabulary</div><div class="rb-val">${score>=4?'Strong':'Needs work'}</div></div>
+        <div class="rb-item"><div class="rb-label">Grammar</div><div class="rb-val">${score>=6?'Good':'Building'}</div></div>
+        <div class="rb-item"><div class="rb-label">Level</div><div class="rb-val">HSK ${level}</div></div>
+      </div>
+      <button class="btn btn-red btn-lg" style="margin-top:28px;width:100%" onclick="goToGoalStep()">
+        Start from HSK ${level} →
+      </button>
+    </div>`;
+}
+
+function goToGoalStep() {
+  eid('ob-placement').classList.remove('active');
+  eid('ob-step3').classList.add('active');
+  eid('pip2').classList.add('done');
+  obStep = 3;
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function loadDashboard() {
+  if (!S.profile) return;
+  const p = S.profile;
+  const hour = new Date().getHours();
+  const greet = hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening';
+  setText('dashTime', greet);
+  setText('dashName', p.full_name || p.username || 'Learner');
+  setText('dashDate', new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}));
+  setText('dashStreak', p.daily_streak || 0);
+  setText('dashXP', (p.xp_points || 0).toLocaleString());
+  setText('dashWords', p.total_words_learned || 0);
+  setText('statToday', p.words_today || 0);
+  setText('statMastered', Math.floor((p.total_words_learned || 0) * 0.3));
+  setText('statLevel', p.hsk_level || 1);
+  setText('statLongest', p.longest_streak || 0);
+
+  // Goal bar
+  const done = p.words_today || 0;
+  const target = p.daily_goal || 10;
+  const pct = Math.min(100, Math.round((done/target)*100));
+  setText('goalDone', done);
+  setText('goalTarget', target);
+  setTimeout(() => { eid('goalBar').style.width = pct + '%'; }, 100);
+  const msgs = ['Start today\'s session — your streak is waiting! 💪', 'Every word brings you closer to passing! 🎯', 'Short sessions beat long cramming. Start now! ⚡'];
+  setText('goalMsg', pct >= 100 ? '🎉 Goal complete! Amazing — keep going!' : msgs[Math.floor(Math.random()*msgs.length)]);
+
+  renderLearningPath();
+}
+
+function renderLearningPath() {
+  const completed = S.profile?.completed_steps || [];
+  let html = `<div class="path-level-header"><div class="path-level-badge">HSK 1</div><div class="path-level-label">Foundation — 150 words</div></div><div class="path-steps">`;
+  LEARNING_PATH.forEach((step, i) => {
+    const isDone = completed.includes(step.id);
+    const isCurrent = !isDone && (i === 0 || completed.includes(LEARNING_PATH[i-1]?.id));
+    const isLocked = !isDone && !isCurrent;
+    const cls = isDone ? 'completed' : isCurrent ? 'current' : 'locked';
+    const iconCls = isDone ? 'psi-green' : isCurrent ? 'psi-red' : 'psi-ink';
+    const statusIcon = isDone ? '✅' : isCurrent ? '▶️' : '🔒';
+    html += `
+      <div class="path-step ${cls}" onclick="${isLocked ? '' : `startLesson('${step.id}')`}">
+        <div class="path-step-icon ${iconCls}">${step.icon}</div>
+        <div class="path-step-info">
+          <div class="path-step-name">${step.title}</div>
+          <div class="path-step-meta">${step.desc}</div>
+        </div>
+        <div class="path-step-right">
+          <div class="path-step-xp">+${step.xp} XP</div>
+          <div class="path-step-status">${statusIcon}</div>
+        </div>
+      </div>`;
+  });
+  html += '</div>';
+  eid('learningPath').innerHTML = html;
+}
+
+// ============================================================
+// LESSON ENGINE
+// ============================================================
+function startLesson(stepId) {
+  const step = LEARNING_PATH.find(s => s.id === stepId);
+  if (!step) return;
+  S.lessonStep = step;
+  S.lessonWords = step.words.map(wid => HSK1.find(w => w.id === wid)).filter(Boolean);
+  S.learnIndex = 0;
+  S.practiceCorrect = 0;
+  S.testCorrect = 0;
+
+  // Reset phases
+  setPhase('learn');
+  showPage('lesson-page');
+  renderLearnCard();
+}
+
+function setPhase(phase) {
+  eid('learn-phase').style.display    = phase === 'learn'    ? 'block' : 'none';
+  eid('practice-phase').style.display = phase === 'practice' ? 'block' : 'none';
+  eid('test-phase').style.display     = phase === 'test'     ? 'block' : 'none';
+  ['learn','practice','test'].forEach(p => {
+    const el = eid(`ptab-${p}`);
+    el.classList.remove('active','done');
+    if (p === phase) el.classList.add('active');
+    if ((p === 'learn' && (phase === 'practice' || phase === 'test')) ||
+        (p === 'practice' && phase === 'test')) el.classList.add('done');
+  });
+  const labels = {learn:'LEARN PHASE',practice:'PRACTICE PHASE',test:'TEST PHASE'};
+  setText('lessonPhaseLabel', labels[phase]);
+}
+
+// ── LEARN PHASE ──
+function renderLearnCard() {
+  const w = S.lessonWords[S.learnIndex];
+  if (!w) { startPractice(); return; }
+  const total = S.lessonWords.length;
+  const pct = Math.round((S.learnIndex / total) * 33);
+  eid('lessonProgBar').style.width = pct + '%';
+  setText('wcChar', w.ch);
+  setText('wcPinyin', w.py);
+  setText('wcMeaning', w.en);
+  setText('wcPos', w.pos.toUpperCase());
+  setText('wcUsage', w.usage);
+  setText('wcHsk', 'HSK 1');
+  eid('wcExamples').innerHTML = w.ex.map(e => `
+    <div class="example-item">
+      <div class="ex-cn">${e.cn}</div>
+      <div class="ex-pinyin">${e.py}</div>
+      <div class="ex-en">${e.en}</div>
+    </div>`).join('');
+  eid('prevWordBtn').style.display = S.learnIndex > 0 ? 'flex' : 'none';
+  setText('nextWordBtn', S.learnIndex === total - 1 ? 'Start Practice →' : 'Next Word →');
+}
+
+function prevLearnWord() { if (S.learnIndex > 0) { S.learnIndex--; renderLearnCard(); } }
+function nextLearnWord() {
+  if (S.learnIndex < S.lessonWords.length - 1) { S.learnIndex++; renderLearnCard(); }
+  else startPractice();
+}
+
+function speakWord() {
+  const w = S.lessonWords[S.learnIndex];
+  if (!w) return;
+  if ('speechSynthesis' in window) {
+    const utter = new SpeechSynthesisUtterance(w.ch);
+    utter.lang = 'zh-CN'; utter.rate = 0.8;
+    window.speechSynthesis.speak(utter);
+  }
+}
+
+// ── PRACTICE PHASE ──
+function startPractice() {
+  setPhase('practice');
+  // Generate exercises from lesson words
+  S.practiceQueue = [];
+  S.lessonWords.forEach(w => {
+    S.practiceQueue.push(makeExercise(w, 'meaning'));
+    if (S.lessonWords.length > 1) S.practiceQueue.push(makeExercise(w, 'character'));
+  });
+  S.practiceQueue = shuffle(S.practiceQueue);
+  S.practiceIndex = 0;
+  S.practiceCorrect = 0;
+  renderExercise(false);
+}
+
+function makeExercise(word, type) {
+  const others = HSK1.filter(w => w.id !== word.id);
+  const wrongs = shuffle(others).slice(0,3);
+  if (type === 'meaning') {
+    const opts = shuffle([word.en, ...wrongs.map(w => w.en)]);
+    return {type:'meaning', word, prompt:`What does <strong class="f-chinese" style="font-size:1.5em">${word.ch}</strong> mean?`, correct: word.en, opts, isChineseOpts: false, explanation:`${word.ch} (${word.py}) = "${word.en}". ${word.usage.split('.')[0]}.`};
+  } else {
+    const opts = shuffle([word.ch, ...wrongs.map(w => w.ch)]);
+    return {type:'character', word, prompt:`Which character means: "<strong>${word.en}</strong>"?`, correct: word.ch, opts, isChineseOpts: true, explanation:`The answer is ${word.ch} (${word.py}) = "${word.en}".`};
+  }
+}
+
+// THE FIX: This is the core exercise renderer that handles the "check answer" bug
+// Bug was: options had no working onclick handlers. Fixed by building onclick inline.
+function renderExercise(isTest) {
+  const queue = isTest ? S.testQueue : S.practiceQueue;
+  const idx   = isTest ? S.testIndex  : S.practiceIndex;
+  const ex = queue[idx];
+  if (!ex) { isTest ? showTestResult() : startTest(); return; }
+
+  const total = queue.length;
+  const pct   = isTest
+    ? 33 + 33 + Math.round((idx / total) * 34)
+    : 33 + Math.round((idx / total) * 33);
+  eid('lessonProgBar').style.width = pct + '%';
+
+  const typeLabel = isTest ? `QUESTION ${idx+1} OF ${queue.length}` : ex.type === 'meaning' ? 'MULTIPLE CHOICE' : 'IDENTIFY THE CHARACTER';
+  const promptEl  = isTest ? 'testPrompt' : 'exPrompt';
+  const typeEl    = isTest ? 'testTypeLabel' : 'exTypeLabel';
+  const optsEl    = isTest ? 'testOptionsWrap' : 'exOptionsWrap';
+  const feedEl    = isTest ? 'testFeedback' : 'exFeedback';
+  const nextEl    = isTest ? 'testNextBtn' : 'exNextBtn';
+
+  setText(typeEl, typeLabel);
+  eid(promptEl).innerHTML = ex.prompt;
+  eid(feedEl).style.display = 'none';
+  eid(nextEl).style.display = 'none';
+
+  // Build options — THE FIXED VERSION
+  const gridClass = ex.opts.length === 4 ? 'options-2' : 'options-1';
+  eid(optsEl).innerHTML = `<div class="${gridClass}">${ex.opts.map(opt => {
+    const escaped = opt.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    return `<button class="opt-btn ${ex.isChineseOpts ? 'opt-btn-chinese' : ''}"
+      onclick="checkAnswer(this, '${escaped}', '${ex.correct.replace(/'/g,"\\'").replace(/"/g,'&quot;')}', ${isTest})"
+    >${opt}</button>`;
+  }).join('')}</div>`;
+}
+
+// THE CORE FIX: checkAnswer now works correctly
+function checkAnswer(btn, chosen, correct, isTest) {
+  // Disable ALL option buttons immediately
+  const allBtns = btn.closest('.options-2, .options-1')?.querySelectorAll('.opt-btn') || [];
+  allBtns.forEach(b => { b.disabled = true; b.style.cursor = 'default'; });
+
+  const isCorrect = chosen.trim() === correct.trim();
+  const queue = isTest ? S.testQueue : S.practiceQueue;
+  const idx   = isTest ? S.testIndex  : S.practiceIndex;
+  const ex    = queue[idx];
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    if (isTest) S.testCorrect++; else S.practiceCorrect++;
+    showFeedback(isTest, true, '✅ Correct!', ex.explanation);
+  } else {
+    btn.classList.add('wrong');
+    // Highlight the correct answer
+    allBtns.forEach(b => { if (b.textContent.trim() === correct.trim()) b.classList.add('correct'); });
+    showFeedback(isTest, false, '❌ Not quite.', ex.explanation);
+  }
+  eid(isTest ? 'testNextBtn' : 'exNextBtn').style.display = 'flex';
+}
+
+function showFeedback(isTest, correct, title, text) {
+  const el = eid(isTest ? 'testFeedback' : 'exFeedback');
+  el.innerHTML = `<div class="feedback ${correct ? 'correct' : 'wrong'}">
+    <div class="feedback-title">${title}</div>
+    <div class="feedback-text">${text}</div>
+  </div>`;
+  el.style.display = 'block';
+}
+
+function nextExercise() {
+  S.practiceIndex++;
+  if (S.practiceIndex >= S.practiceQueue.length) startTest();
+  else renderExercise(false);
+}
+
+// ── TEST PHASE ──
+function startTest() {
+  setPhase('test');
+  S.testQueue = shuffle(S.lessonWords.map(w => makeExercise(w, Math.random()>.5?'meaning':'character'))).slice(0,5);
+  S.testIndex = 0;
+  S.testCorrect = 0;
+  renderExercise(true);
+}
+
+function nextTestQuestion() {
+  S.testIndex++;
+  if (S.testIndex >= S.testQueue.length) showTestResult();
+  else renderExercise(true);
+}
+
+async function showTestResult() {
+  const passed = S.testCorrect >= 4; // 4/5 = 80%
+  const xp = S.lessonStep.xp + (passed ? 0 : 0);
+  const wordsLearned = S.lessonWords.length;
+
+  if (passed) {
+    // Save words and award XP
+    if (S.user) {
+      for (const w of S.lessonWords) await saveWord(S.user.id, w);
+      const {earnedBadges} = await awardXP(S.user.id, xp, wordsLearned);
+
+      // Mark step as completed
+      const steps = Array.isArray(S.profile.completed_steps) ? S.profile.completed_steps : [];
+      if (!steps.includes(S.lessonStep.id)) {
+        steps.push(S.lessonStep.id);
+        await upsertProfile(S.user.id, {completed_steps: steps});
+        S.profile.completed_steps = steps;
+      }
+
+      // Show completion
+      setText('compEmoji', '🎉');
+      setText('compTitle', 'Lesson Passed!');
+      setText('compSub', `${wordsLearned} words learned · ${S.testCorrect}/5 correct · ${S.lessonStep.title} complete`);
+      setText('compXP', xp);
+      // Badges
+      eid('compBadges').innerHTML = earnedBadges.map(b =>
+        `<div class="new-badge">${b.icon} ${b.name}</div>`).join('');
+      // Ad for free users
+      eid('compAdZone').style.display = (S.profile.subscription_tier === 'free') ? 'block' : 'none';
+    }
+    eid('completionOverlay').classList.add('open');
+  } else {
+    // Failed — show retry
+    eid('test-phase').innerHTML = `
+      <div style="text-align:center;padding:40px 20px">
+        <div style="font-size:56px;margin-bottom:16px">😓</div>
+        <h3 class="f-display" style="font-size:28px;color:var(--ink);margin-bottom:8px">Almost There</h3>
+        <p style="font-size:15px;color:var(--ink-50);margin-bottom:8px">You got ${S.testCorrect}/5. You need 4 to pass.</p>
+        <p style="font-size:14px;color:var(--ink-50);margin-bottom:28px">Review the words once more then try again.</p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+          <button class="btn btn-outline" onclick="startLesson('${S.lessonStep.id}')">Review Words</button>
+          <button class="btn btn-red" onclick="startTest()">Retry Test</button>
+        </div>
+      </div>`;
+  }
+}
+
+function closeCompletion() {
+  eid('completionOverlay').classList.remove('open');
+  showPage('dashboard');
+  loadDashboard();
+}
+
+function startNextLesson() {
+  eid('completionOverlay').classList.remove('open');
+  const current = LEARNING_PATH.findIndex(s => s.id === S.lessonStep?.id);
+  const next = LEARNING_PATH[current + 1];
+  if (next) startLesson(next.id);
+  else { showPage('dashboard'); loadDashboard(); showToast('You completed all lessons! 🏆', 'success'); }
+}
+
+// ============================================================
+// VOCABULARY PAGE
+// ============================================================
+async function loadVocabPage() {
+  if (!S.user) {
+    eid('vocabGrid').innerHTML = `<div class="empty-state"><div class="empty-char">字</div><div class="empty-title">Not logged in</div><div class="empty-sub">Create an account to track your vocabulary.</div><button class="btn btn-red" onclick="openAuth('register')">Get Started</button></div>`;
+    return;
+  }
+  eid('vocabGrid').innerHTML = '<div class="loading-screen"><div class="loading-char">字</div></div>';
+  S.userWords = await getUserWords(S.user.id);
+  setText('vocabCountLabel', `${S.userWords.length} word${S.userWords.length !== 1 ? 's' : ''} in your collection`);
+  renderVocabGrid();
+}
+
+function filterVocab(filter, btn) {
+  S.vocabFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderVocabGrid();
+}
+
+function renderVocabGrid() {
+  let words = S.userWords;
+  if (S.vocabFilter !== 'all') {
+    const map = {learning:w=>w.times_correct<2, reviewing:w=>w.times_correct>=2&&w.times_correct<5, mastered:w=>w.times_correct>=5};
+    words = words.filter(map[S.vocabFilter] || (()=>true));
+  }
+  if (!words.length) {
+    eid('vocabGrid').innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-char">字</div><div class="empty-title">No words here yet</div><div class="empty-sub">Start a lesson to build your vocabulary.</div><button class="btn btn-red" onclick="showPage('dashboard')">Go to Lessons</button></div>`;
+    return;
+  }
+  eid('vocabGrid').innerHTML = words.map(w => {
+    const st = w.times_correct >= 5 ? 'mastered' : w.times_correct >= 2 ? 'reviewing' : 'learning';
+    const stLabel = {mastered:'⭐ Mastered', reviewing:'🔄 Reviewing', learning:'📖 Learning'}[st];
+    const stCls   = {mastered:'pill-gold', reviewing:'pill-jade', learning:'pill-ink'}[st];
+    return `<div class="vocab-card">
+      <div class="vc-char">${w.chinese}</div>
+      <div class="vc-pinyin">${w.pinyin}</div>
+      <div class="vc-en">${w.english}</div>
+      <div class="vc-status"><span class="pill ${stCls}">${stLabel}</span></div>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// RANKINGS PAGE
+// ============================================================
+async function loadRankings() {
+  eid('rankList').innerHTML = '<div class="loading-screen"><div class="loading-char">排</div></div>';
+  const {data, error} = await sb.from('leaderboard').select('*').limit(50);
+  if (error || !data?.length) {
+    eid('rankList').innerHTML = `<div class="empty-state"><div class="empty-char">榜</div><div class="empty-title">No rankings yet</div><div class="empty-sub">Be the first to earn XP!</div><button class="btn btn-red" onclick="openAuth('register')">Start Learning</button></div>`;
+    return;
+  }
+  const medals = ['🥇','🥈','🥉'];
+  const hskLabel = ['','HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6'];
+  eid('rankList').innerHTML = data.map(u => {
+    const rank = u.rank || 0;
+    const isMe = S.user && u.id === S.user.id;
+    const avatar = (u.full_name || u.username || '?')[0].toUpperCase();
+    return `<div class="rank-card ${rank<=3?'r'+rank:''} ${isMe?'is-me':''}">
+      <div class="rank-pos">${rank<=3 ? medals[rank-1] : rank}</div>
+      <div class="rank-avatar-sm">${avatar}</div>
+      <div class="rank-info">
+        <div class="rank-name">${u.username || u.full_name || 'Learner'} ${isMe?'<span class="you-tag">YOU</span>':''}</div>
+        <div class="rank-meta">${hskLabel[u.hsk_level||1]} · 🔥 ${u.daily_streak||0} streak · ${u.total_words_learned||0} words</div>
+      </div>
+      <div class="rank-xp-col">
+        <div class="rank-xp-val">${(u.xp_points||0).toLocaleString()}</div>
+        <div class="rank-xp-lbl">XP</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// PROFILE PAGE
+// ============================================================
+function loadProfilePage() {
+  if (!S.user || !S.profile) { openAuth('login'); return; }
+  const p = S.profile;
+  const char = (p.full_name || p.username || 'H')[0].toUpperCase();
+  setText('profAvatarLg', char);
+  setText('profName', p.full_name || p.username || 'Learner');
+  setText('profEmail', p.email || S.user.email || '');
+  setText('profLevelTag', `HSK ${p.hsk_level||1} Student`);
+  setText('profXP', (p.xp_points||0).toLocaleString());
+  setText('profStreak', p.daily_streak||0);
+  setText('profWords', p.total_words_learned||0);
+  eid('editUsername').value = p.full_name || p.username || '';
+  eid('editBio').value = p.bio || '';
+  eid('editHskLevel').value = p.hsk_level || 1;
+  S.profileGoal = p.daily_goal || 10;
+  document.querySelectorAll('#profileGoalOpts .goal-opt-btn').forEach(b => {
+    b.classList.toggle('sel', parseInt(b.textContent) === S.profileGoal);
+  });
+  renderProfileBadges(Array.isArray(p.badges) ? p.badges : []);
+  if (p.subscription_tier === 'premium') eid('premiumCard').style.display = 'none';
+}
+
+function selectProfileGoal(n) {
+  S.profileGoal = n;
+  document.querySelectorAll('#profileGoalOpts .goal-opt-btn').forEach(b => {
+    b.classList.toggle('sel', parseInt(b.textContent) === n);
+  });
+}
+
+async function saveProfile() {
+  if (!S.user) return;
+  setBtnLoad('saveProfileBtn', true, 'Saving...');
+  const updates = {
+    full_name: val('editUsername'),
+    bio: val('editBio'),
+    hsk_level: parseInt(eid('editHskLevel').value),
+    daily_goal: S.profileGoal,
+  };
+  await upsertProfile(S.user.id, updates);
+  S.profile = {...S.profile, ...updates};
+  setBtnLoad('saveProfileBtn', false, 'Save Changes');
+  updateNav(true);
+  showToast('Profile saved! ✅', 'success');
+  eid('profileMsg').innerHTML = '<div class="alert alert-success" style="margin-top:10px">Changes saved.</div>';
+  setTimeout(() => { eid('profileMsg').innerHTML = ''; }, 2500);
+}
+
+function renderProfileBadges(earned) {
+  eid('profBadges').innerHTML = ALL_BADGES.map(b => {
+    const isEarned = earned.includes(b.id);
+    return `<div class="badge-chip ${isEarned?'':'locked'}" title="${b.desc}">
+      <span class="badge-emoji">${b.icon}</span>
+      <span class="badge-name">${b.name}</span>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// PREMIUM / MONETIZATION
+// ============================================================
+function showUpgradePrompt() {
+  eid('upgradeModal').classList.add('open');
+}
+function joinWaitlist() {
+  showToast('You\'re on the waitlist! We\'ll notify you when Premium launches 🚀', 'success');
+  eid('upgradeModal').classList.remove('open');
+}
+
+// ============================================================
+// HERO CARD ANIMATION (landing page demo)
+// ============================================================
+let heroWords = [
+  {ch:'学',py:'xué',en:'to study / to learn'},
+  {ch:'爱',py:'ài',en:'love'},
+  {ch:'朋友',py:'péng yǒu',en:'friend'},
+  {ch:'今天',py:'jīn tiān',en:'today'},
+];
+let heroIdx = 0;
+function cycleHeroWord() {
+  const w = heroWords[heroIdx % heroWords.length];
+  const charEl = eid('heroChar');
+  charEl.style.opacity = '0';
+  setTimeout(() => {
+    charEl.textContent = w.ch;
+    eid('heroPinyin').textContent = w.py;
+    eid('heroMeaning').textContent = w.en;
+    charEl.style.opacity = '1';
+    charEl.style.transition = 'opacity .4s';
+  }, 300);
+  heroIdx++;
+}
+setInterval(cycleHeroWord, 3000);
+
+// ============================================================
+// UTILITIES
+// ============================================================
+function eid(id) { return document.getElementById(id); }
+function val(id) { return (eid(id)?.value || '').trim(); }
+function setText(id, text) { const el = eid(id); if (el) el.textContent = text; }
+function toggleClass(id, cls, force) { eid(id)?.classList.toggle(cls, force); }
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i>0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+
+let toastTimer;
+function showToast(msg, type='info') {
+  const t = eid('toast');
+  t.textContent = msg;
+  t.className = `show ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = ''; }, 3500);
+}
+
+function showAlert(elId, msg, type='error') {
+  eid(elId).innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+}
+
+function setBtnLoad(id, loading, text) {
+  const btn = eid(id);
+  if (!btn) return;
+  btn.disabled = loading;
+  btn.innerHTML = loading ? `<span class="spinner"></span> ${text}` : text;
+}
+
+// ============================================================
+// INIT — Check existing session
+// ============================================================
+(async () => {
+  const {data: {session}} = await sb.auth.getSession();
+  if (session?.user) {
+    S.user = session.user;
+    S.profile = await createProfileIfNew(S.user);
+    if (S.profile) { updateNav(true); showPage('dashboard'); loadDashboard(); }
+  }
+  sb.auth.onAuthStateChange(async (event, session) => {
+    if (event === 'SIGNED_IN' && session) {
+      S.user = session.user;
+      if (!S.profile) S.profile = await createProfileIfNew(S.user);
+    } else if (event === 'SIGNED_OUT') {
+      S.user = null; S.profile = null; updateNav(false);
+    }
+  });
+})();
+</script>
+</body>
+</html>
